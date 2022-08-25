@@ -1,4 +1,4 @@
-![somansa|200](media/image1.png)
+<img src="media/image1.png" width="300" height="130">
 
 
 
