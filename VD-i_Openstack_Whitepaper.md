@@ -1758,70 +1758,46 @@ done
 
 ```
 user  nginx;
-
 worker_processes  auto;
-
 error_log  /var/log/nginx/error.log error;
 
 #error_log  off;
-
 pid        /var/run/nginx.pid;
-
 include /etc/nginx/modules-enabled/*.conf;
-
 events {
-
     worker_connections  1024;
-
 }
 
 http {
-
     client_max_body_size 1000m;
-
     include       /etc/nginx/mime.types;
-
     default_type  application/octet-stream;
-
     log_format  main  '$remote_addr - $remote_user [$time_local] "$request" '
-
                       '$status $body_bytes_sent "$http_referer" '
-
                       '"$http_user_agent" "$http_x_forwarded_for"';
 
     #access_log  /var/log/nginx/access.log  main;
-
     access_log off;
-
     sendfile        on;
 
     #tcp_nopush     on;
-
     keepalive_timeout  65;
-
     add_header Strict-Transport-Security "max-age=63072000" always;
 
     #gzip  on;
-
     include /etc/nginx/conf.d/*.conf;
-
     server_tokens off;
-
 }
 ```
 
 **#/etc/nginx/conf.d/00-external-upstreams.conf**
 ```
 upstream prometheus-openstack {
-
     server controller:3001;
-
 }
 
 upstream prometheus-vd {
-
     server prom-vd:3001;
-
 }
 ```
 
