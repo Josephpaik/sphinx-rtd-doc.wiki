@@ -1,9 +1,9 @@
-![somansa|200][image1.png]
+![somansa|200](media/image1.png)
 
 
 
 
-![[image2a.png]]
+![](media/image2a.png)
 
 **Version : 0.1**
 
@@ -33,11 +33,11 @@ Date | Revision | Description | Author
 
 ### 물리 서버 기본 구성
 #### all-in-one
-![[image3.png]]
+![](media/image3.png)
 
 
 #### Multi-Node
-![[image4.png]]
+![](media/image4.png)
 
 
 ### 가용-repository-설정
@@ -143,7 +143,7 @@ CONFIG_NEUTRON_OVN_BRIDGE_MAPPINGS=extnet:br-ex
 ~# packstack -answer-file=./answer.txt
 ```
 
-![[image5a.png]]
+![](media/image5a.png))
 
 #### 설치 후 옵션 수정
 설치 완료된 이후 서비스들의 기본값으로는 사용이 불가하므로 아래와 같이 조정한다.
@@ -170,7 +170,7 @@ CONFIG_NEUTRON_OVN_BRIDGE_MAPPINGS=extnet:br-ex
 ## High Availability 구성
 
 ### HA 구성도
-![[image5.png]]
+![](media/image5.png)
 
 
 ### HA - Controller 구성
@@ -336,11 +336,11 @@ pcs property set stonith-enabled=false; crm_verify -L -V
 -  `오류! 하이퍼링크 참조가 잘못되었습니다
 
 Username : hacluster
-![[image6.png]]
+![](media/image6.png)
 
-![[image7.png]]
+![](media/image7.png)
 
-![[image8.png]]
+![](media/image8.png)
 
 #### Mariadb Galera Cluster
 -  Mariadb 를 클러스터링하여 다중화 구성하기 위해 `galera cluster`를 사용한다.
@@ -740,16 +740,16 @@ allow_automatic_lbaas_agent_failover=True
 
 ### 성능 최적화 참고자료
 -  아래의 표는 인텔에서 작성한 “Performance Optimization Study: China Railway’s Ultra-large Scale OpenStack\* Industry Cloud Based on Intel® Architecture” 의 파라메터 조정 수치이며 VD-i에서 실제 적용된 항목은 마스킹(노란색) 되어있다.
-![[image_2022-08-24_135531.png]]
-![[image_2022-08-24_135620.png]]
+![](media/image_2022-08-24_135531.png)
+![](media/image_2022-08-24_135620.png)
 
 
 **Openstack에 실제 적용한 튜닝 설정**
-![[image_2022-08-24_140325.png]]
+![](media/image_2022-08-24_140325.png)
 
 
 ### 기타 튜닝 - BIOS, OS, RAID 등
-![[image_2022-08-24_141410.png]]
+![](media/image_2022-08-24_141410.png)
 
 
 ## Troubole Shooting(Stein)
@@ -1002,7 +1002,7 @@ EOF
 ## 물리서버 구성
 
 
-![[image9.png]]
+![](media/image9.png)
 
 
 
@@ -1323,7 +1323,7 @@ cephadm shell -- ceph -s
 
    https://10.10.30.17:8443
    
-![[image10.png]]
+![](media/image10.png)
 
 
 -  storage1에서 다른 스토리지 노드로 공개키를 배포한다.
@@ -1346,9 +1346,9 @@ cephadm shell -- ceph -s
 - Ceph DashBoard에 접속하여 좌측 Cluster 탭의 OSDs 항목을 클릭한다.
 - Create 버튼을 누르고 Primary devices 클릭한다. 화면에 Storage 노드에 연결된 HDD, SSD 디스크들이 보이면 해당 디스크를 필터(Model명 필수)를 통해 선택하고 생성한다.
 
-![[image11.png]]
+![](media/image11.png)
 
-![[image12.png]]
+![](media/image12.png)
 
 #### Ceph Pool 생성
 ```
@@ -1486,7 +1486,7 @@ source /etc/kolla/admin-openrc.sh
 ### 로드밸런서 생성
 - Octavia 로드밸런서는 가용성존(AvailabilityZone)을 설정할 수 없다.  따라서 생성해야 하는 하이퍼바이저를 제외한 다른 하이퍼바이저는 비활성화한 후 진행한다
 - 접속하는 사용자의 실제 IP를 전달하기 위해서는 PROXY-PROTOCOL을 사용해야 하며 PROXY 헤더를 추가하기 위해서는 리스너를 CLI 로 생성해야 한다. 따라서 먼저 로드밸런서만 생성한다.
-![[image13.png]]
+![](media/image13.png)
 
 
 ### 리스너 생성
@@ -1544,28 +1544,28 @@ sync_power_state_interval=-1
 ## Project 생성
 - 사용할 Project(=Tenant) 를 생성한다.
 
-![[image14.png]]
+![](media/image14.png)
 
 - 프로젝트 멤버를 할당합니다
 admin의 경우 관리자 항목도 같이 볼 수 있도록 admin 권한을 추가합니다
-![[image15.png]]
+![](media/image15.png)
 
 -  “Qutas 수정” 항목에서 프로젝트에 필요한 리소스를 할당합니다
-![[image16.png]]
-![[image17.png]]
+![](media/image16.png)
+![](media/image17.png)
 
-![[image18.png]]
+![](media/image18.png)
 
 
 ## Network 설정
 
 ### Public 네트워크 설정
-![[image19.png]]
+![](media/[image19.png)
 
 - 오픈스택에서 가장 상위에 위치하는 레이어인 Public 네트워크를 먼저 구성합니다
 - 관리 > 네트워크 항목에서 네트워크를 생성합니다
 
-![[image20.png]]
+![](media/image20.png)
 
 - 프로젝트는 admin이든 service든 “공유” 옵션을 켜기 때문에 상관없다.
 - Provider Network 는 설치할 때 지정한 Flat 을 선택해야한다.
@@ -1584,14 +1584,14 @@ bridge_mappings=extnet:br-ex,physnet10:br-port,physnet1:br-pv
 ```
 
 -  다른 테넌트(프로젝트)도 사용해야 하므로 공유를 켜주고 외부네트워크이기 때문에 외부네트워크 항목도 체크해준다.
-![[image21.png]]
+![](media/image21.png)
 
 -  Public Network 가 사용할 서브넷을 지정해준다.
-![[image22.png]]
+![](media/image22.png)
 
 -  Public Network에 사용할 Pool과 DNS를 지정할 수 있다
 
-![[image23.png]]
+![](media/image23.png)
 
 
 ### Private 네트워크 설정
@@ -1603,27 +1603,27 @@ bridge_mappings=extnet:br-ex,physnet10:br-port,physnet1:br-pv
 ##### 라우터 생성
 - 아래와 같이 SNAT를 활성화 시킨 뒤 라우터를 생성한다(고가용성 모드인 HA모드는 optional)
 
-![[image24.png]]
+![](media/image24.png)
  
 - 네트워크의 서브넷을 생성해준다. SNAT를 사용하므로 서브넷 클래스에 대한 제약없이(A클래스도 가능) 필요한 만큼 생성합니다
 
-![[image27.png]]
+![](media/image27.png
 
 
 ##### Private 네트워크 생성 - SNAT Enabled
 - Tenant 네트워크를 생성한다. 다른 Tenant에서도 사용할 네트워크라면 공유를 켜준다.
 
-![[image25.png]]
+![](media/image25.png)
 
 
 - 네트워크 서브넷을 생성한다. SNAT를 사용하지 않으므로 실제 네트워크 환경에 맞도록 서브넷을 구성한다.
 
-![[image27.png]]
+![](media/image27.png)
 
 
 ##### L3 라우팅 - SNAT Disabled
 
-![[image30.png]]
+![](media/image30.png)
  
 - 위와 같이 Public 대역의 router 포트가 구성되고 하단 네트워크 포트가 다른 서브넷으로 잡힐 경우 상단의 ARP는 Router에 포함된 서브넷이 아니기 때문에 ARP가 넘어오지 않으며 하단의 서브넷에서 올라오는 ARP들도 상단으로 넘어가지 않게 됩니다
 - 따라서 Router에서 밑에서 위로 올라오는 ARP를 상단 게이트웨이로 넘겨주고, 상단의 10.104.105.0/24 서브넷에 대한 ARP를 밑으로 내려줄 수 있도록 설정을 추가합니다
@@ -1635,12 +1635,12 @@ ip route 10.104.105.0/24 10.104.102.10
 ```
 
 -  Router > 정적경로
-![[image31.png]]
+![](media/image31.png)
 
 -  (네트워크노드) Proxy ARP
    아래의 스크립트는 ip netns 로 검색되는 qrouter 에 대하여 모든 포트에 대해 proxy_arp 를 0에서 1로 바꿔준다.
    
-```b
+```
 #!/bin/bash
 
 router_list=(`ip netns | grep qrouter | awk '{print $1}'`)
