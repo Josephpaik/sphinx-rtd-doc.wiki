@@ -1,5 +1,4 @@
-<img src="media/image1.png" width="300" height="130">
-
+![](media/image1.png)
 
 
 
@@ -1667,14 +1666,14 @@ done
 
 -  Ephermeral Disk : 인스턴스에서 사용하는 임시디스크로 사용하지 않는다.
 
-![[image32.png]]
+![](media/image32.png)
 
 
 ## Glance Image 업로드
 -  Openstack 에서 사용할 인스턴스에 대한 초기이미지를 올린다.
 -  기본적으로 qcow2 포멧으로 생성된 이미지를 사용한다. (확장자: .img  .qcow2)
 
-![[image33.png]]
+![](media/image33.png)
 
 
 -  **(중요) 메타데이터를 포함하는 윈도우 이미지의 경우 아래 부팅 관련 메타데이터를 추가하지 않으면 부팅이 되지 않습니다
@@ -1691,17 +1690,16 @@ done
    os_type : windows   
 ```
 
-  ![[image34.png]]
-
+ ![](media/image34.png)
 
 ## (Multi-Node) 호스트집합
 
 - 관리 > Compute > 호스트집합 메뉴에서 Compute 노드들을 그룹핑하여 가용성 존을 나눌 수 있다. 
-![[image35.png]]
+![](media/image35.png)
 
 ## 인스턴스 생성
    - 프로젝트 > Compute > 인스턴스 메뉴로 이동하여 “인스턴스 시작” 버튼으로 인스턴스를 생성한다.
-![[image36.png]]
+![](media/image36.png)
 
 
 
@@ -1710,12 +1708,12 @@ done
 
 ## VD-i 인프라 구성도
 
-![[image37.png]]
+![](media/image37.png)
 
 
 ## VD-i 데이터 흐름도
 
-![[image38.png]]
+![](media/image38.png)
 
 ## 사전 작업
 
