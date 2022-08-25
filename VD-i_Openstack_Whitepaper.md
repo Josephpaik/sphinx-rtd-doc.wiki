@@ -1607,7 +1607,7 @@ bridge_mappings=extnet:br-ex,physnet10:br-port,physnet1:br-pv
  
 - 네트워크의 서브넷을 생성해준다. SNAT를 사용하므로 서브넷 클래스에 대한 제약없이(A클래스도 가능) 필요한 만큼 생성합니다
 
-![](media/image27.png
+![](media/image27.png)
 
 
 ##### Private 네트워크 생성 - SNAT Enabled
@@ -1625,8 +1625,8 @@ bridge_mappings=extnet:br-ex,physnet10:br-port,physnet1:br-pv
 
 ![](media/image30.png)
  
-- 위와 같이 Public 대역의 router 포트가 구성되고 하단 네트워크 포트가 다른 서브넷으로 잡힐 경우 상단의 ARP는 Router에 포함된 서브넷이 아니기 때문에 ARP가 넘어오지 않으며 하단의 서브넷에서 올라오는 ARP들도 상단으로 넘어가지 않게 됩니다
-- 따라서 Router에서 밑에서 위로 올라오는 ARP를 상단 게이트웨이로 넘겨주고, 상단의 10.104.105.0/24 서브넷에 대한 ARP를 밑으로 내려줄 수 있도록 설정을 추가합니다
+- Public 대역의 router 포트를 위의 그림과 같이 구성된 경우, 하단 네트워크 포트가 별도 서브넷을 구성한 경우 상단의 ARP는 Router에 포함된 서브넷이 아니기 때문에 ARP가 하단으로 넘어오지 않으며 하단의 서브넷에서 올라오는 ARP들도 상단으로 넘어가지 않게 됩니다
+- 따라서 Router에서 밑에서 위로 올라오는 ARP를 상단 게이트웨이로 넘겨주고, 상단의 10.104.105.0/24 서브넷에 대한 ARP를 하단으로 내려줄 수 있도록 설정을 추가합니다
 
 -  상단 스위치
 ```
@@ -1638,7 +1638,7 @@ ip route 10.104.105.0/24 10.104.102.10
 ![](media/image31.png)
 
 -  (네트워크노드) Proxy ARP
-   아래의 스크립트는 ip netns 로 검색되는 qrouter 에 대하여 모든 포트에 대해 proxy_arp 를 0에서 1로 바꿔준다.
+   아래의 스크립트는 ip netns 로 검색되는 qrouter 에 대하여 모든 포트에 대해 proxy_arp 를 0에서 1로 바꿉니다.
    
 ```
 #!/bin/bash
@@ -1646,18 +1646,13 @@ ip route 10.104.105.0/24 10.104.102.10
 router_list=(`ip netns | grep qrouter | awk '{print $1}'`)
 
 for router in ${router_list[@]}
-
 do
+    router_int=$(ip netns exec ${router} ls /sys/class/net/ | grep ^q)
 
-        router_int=$(ip netns exec ${router} ls /sys/class/net/ | grep ^q)
-
-for interface in ${router_int[@]}
-
-        do
-
-ip netns exec $router bash -c "echo 1 > /proc/sys/net/ipv4/conf/${interface}/proxy_arp"
-
-done
+    for interface in ${router_int[@]}
+    do
+        ip netns exec $router bash -c "echo 1 > proc/sys/net/ipv4/conf/${interface}/proxy_arp"
+    done
 
 done
 ```
@@ -1665,697 +1660,456 @@ done
 
 
 ## Computer Flavor 구성
--  관리 > Compute > Flavor 메뉴에서 사용할 Flavor 를 생성한다.
+-  관리 > Compute > Flavor 메뉴에서 사용할 Flavor 를 생성한다
 -  vCPU : 인스턴스에 제공할 가상화 코어 개수
 -  RAM : 인스턴스에 제공할 메모리 량
--  Root 디스크 : 컴퓨트노드 안에 생성하여 사용할 디스크로 네트워크 기반
-   스토리지(ceph)을 사용하므로 0 으로 설정한다.
+-  Root 디스크 : 컴퓨트노드 안에 생성하여 사용할 디스크. 네트워크 기반 스토리지(ceph)을 사용하므로 0 으로 설정한다.
 
 -  Ephermeral Disk : 인스턴스에서 사용하는 임시디스크로 사용하지 않는다.
 
-..
+![[image32.png]]
 
-   .. image:: media/image30.png
-      :width: 5.36214in
-      :height: 5.68542in
 
-**Glance Image 업로드**
-=======================
-
+## Glance Image 업로드
 -  Openstack 에서 사용할 인스턴스에 대한 초기이미지를 올린다.
+-  기본적으로 qcow2 포멧으로 생성된 이미지를 사용한다. (확장자: .img  .qcow2)
 
--  기본적으로 qcow2 포멧으로 생성된 이미지를 사용한다. (확장자: .img
-   .qcow2)
+![[image33.png]]
 
-..
 
-   .. image:: media/image31.png
-      :width: 5.90796in
-      :height: 4.72987in
-
--  **(중요) 아래의 부팅부분 메타데이터를 포함하는 윈도우 이미지의 경우
-   메타데이터를 추가해주지 않으면 부팅되지 않는다.
-   (부팅부분 필수)
+-  **(중요) 메타데이터를 포함하는 윈도우 이미지의 경우 아래 부팅 관련 메타데이터를 추가하지 않으면 부팅이 되지 않습니다
+   
+   **부팅부분 필수 설정**
+```
    hw_disk_bus : scsi
    hw_scsi_model : virtio-scsi
-   (성능부분 필수)
+```
+   
+   **성능부분 필수 설정**
+```
    hw_cpu_sockets : 2
-   os_type : windows**
+   os_type : windows   
+```
 
-..
+  ![[image34.png]]
 
-   .. image:: media/image32.png
-      :width: 5.00785in
-      :height: 5.34519in
 
-**(Multi-Node) 호스트집합**
-===========================
+## (Multi-Node) 호스트집합
 
--  | 관리 > Compute > 호스트집합 메뉴에서 Compute 노드들을 그룹핑해서
-     가용성 존을 나누는 것이 가능하다.
-   | |텍스트이(가) 표시된 사진 자동 생성된 설명|
+- 관리 > Compute > 호스트집합 메뉴에서 Compute 노드들을 그룹핑하여 가용성 존을 나눌 수 있다. 
+![[image35.png]]
 
-**3.6 인스턴스 생성**
-=====================
+## 인스턴스 생성
+   - 프로젝트 > Compute > 인스턴스 메뉴로 이동하여 “인스턴스 시작” 버튼으로 인스턴스를 생성한다.
+![[image36.png]]
 
-   - 프로젝트 > Compute > 인스턴스 메뉴로 이동하여 “인스턴스 시작”
-   버튼으로 인스턴스를 생성한다.
 
-   .. image:: media/image34.png
-      :width: 6.34402in
-      :height: 1.46265in
 
-4. .. rubric:: **VD-i**
-      :name: vd-i
 
-   1. .. rubric:: **VD-i 인프라 구성도**
-         :name: vd-i-인프라-구성도
+# VD-i
 
-.. image:: media/image35.png
-   :width: 7.19167in
-   :height: 1.95in
+## VD-i 인프라 구성도
 
-**VD-i 데이터 흐름도**
-======================
+![[image37.png]]
 
-   .. image:: media/image36.png
-      :width: 4.08958in
-      :height: 5.07708in
 
-3. .. rubric:: **사전 작업**
-      :name: 사전-작업
+## VD-i 데이터 흐름도
 
-4. .. rubric:: **VD-i 인프라 구축**
-      :name: vd-i-인프라-구축
+![[image38.png]]
 
-   1. .. rubric:: **VD-i 브로커**
-         :name: vd-i-브로커
+## 사전 작업
 
-      1. .. rubric:: 운영체재
-            :name: 운영체재
 
--  **20.04로 했어야했다………………**
+## VD-i 인프라 구축
 
+### VD-i 브로커
+
+#### 운영체계
+-  **20.04로 했어야………………**
 -  OS : Ubuntu 18.04.5 LTS
-
 -  Kernel : 4.15.0-176-generic
 
-   1. .. rubric:: 필수 패키지 설치
-         :name: 필수-패키지-설치
-
+#### 필수 패키지 설치
 -  apt install -y nginx haproxy
 
-   1. .. rubric:: Debian 패키지로 설치하기
-         :name: debian-패키지로-설치하기
+#### Debian 패키지로 설치하기
+-  nginx / mbroker / vsmgmt 를 모두 설치하는 Debian 패키지 제작
 
--  | nginx / mbroker / vsmgmt 를 몽땅 설치하는 Debian 패키지를 만들었다
-   | debian -i vdi-broker-1.0.1-0.deb
+   `debian -i vdi-broker-1.0.1-0.deb`
 
-   1. .. rubric:: Nginx 설정
-         :name: nginx-설정
 
--  3.2. VD-i 데이터 흐름도에 따라 Nginx upstream을 구성한다.
+#### Nginx 설정
+-  3.2. VD-i 데이터 흐름도에 따라 Nginx upstream을 구성합니다
 
-   1. .. rubric:: Config 파일
-         :name: config-파일
+##### Config 파일
+\# /etc/hosts
 
-**# /etc/hosts**
+\# /etc/nginx
+-       nginx.conf
 
-**# /etc/nginx**
+\# /etc/nginx/conf.d
+-       00-external-upstreams.conf
+-       02-web-servers.conf
 
--  **nginx.conf**
+\# /etc/nginx/modules-enabled
+-       01-stream-js.conf
+-       02-stream-servers.conf
 
-**# /etc/nginx/conf.d**
 
--  **00-external-upstreams.conf**
+**# /etc/nginx/nginx.conf**
 
--  **02-web-servers.conf**
+```
+user  nginx;
 
-**# /etc/nginx/modules-enabled**
+worker_processes  auto;
 
--  **01-stream-js.conf**
+error_log  /var/log/nginx/error.log error;
 
--  **02-stream-servers.conf**
+#error_log  off;
 
-..
+pid        /var/run/nginx.pid;
 
-   **# /etc/nginx/nginx.conf**
+include /etc/nginx/modules-enabled/*.conf;
 
-+-----------------------------------------------------------------------+
-| user nginx;                                                           |
-|                                                                       |
-| worker_processes auto;                                                |
-|                                                                       |
-| error_log /var/log/nginx/error.log error;                             |
-|                                                                       |
-| #error_log off;                                                       |
-|                                                                       |
-| pid /var/run/nginx.pid;                                               |
-|                                                                       |
-| include /etc/nginx/modules-enabled/*.conf;                            |
-|                                                                       |
-| events {                                                              |
-|                                                                       |
-| worker_connections 1024;                                              |
-|                                                                       |
-| }                                                                     |
-|                                                                       |
-| http {                                                                |
-|                                                                       |
-| client_max_body_size 1000m;                                           |
-|                                                                       |
-| include /etc/nginx/mime.types;                                        |
-|                                                                       |
-| default_type application/octet-stream;                                |
-|                                                                       |
-| log_format main '$remote_addr - $remote_user [$time_local] "$request" |
-| '                                                                     |
-|                                                                       |
-| '$status $body_bytes_sent "$http_referer" '                           |
-|                                                                       |
-| '"$http_user_agent" "$http_x_forwarded_for"';                         |
-|                                                                       |
-| #access_log /var/log/nginx/access.log main;                           |
-|                                                                       |
-| access_log off;                                                       |
-|                                                                       |
-| sendfile on;                                                          |
-|                                                                       |
-| #tcp_nopush on;                                                       |
-|                                                                       |
-| keepalive_timeout 65;                                                 |
-|                                                                       |
-| add_header Strict-Transport-Security "max-age=63072000" always;       |
-|                                                                       |
-| #gzip on;                                                             |
-|                                                                       |
-| include /etc/nginx/conf.d/*.conf;                                     |
-|                                                                       |
-| server_tokens off;                                                    |
-|                                                                       |
-| }                                                                     |
-+=======================================================================+
-+-----------------------------------------------------------------------+
+events {
 
-..
+    worker_connections  1024;
 
-   **#/etc/nginx/conf.d/00-external-upstreams.conf**
+}
 
-+-----------------------------------------------------------------------+
-| upstream prometheus-openstack {                                       |
-|                                                                       |
-| server controller:3001;                                               |
-|                                                                       |
-| }                                                                     |
-|                                                                       |
-| upstream prometheus-vd {                                              |
-|                                                                       |
-| server prom-vd:3001;                                                  |
-|                                                                       |
-| }                                                                     |
-+=======================================================================+
-+-----------------------------------------------------------------------+
+http {
 
-..
+    client_max_body_size 1000m;
 
-   **#/etc/nginx/conf.d/02-web-servers.conf**
+    include       /etc/nginx/mime.types;
 
-+-----------------------------------------------------------------------+
-| #upstream ntlm_backend {                                              |
-|                                                                       |
-| # server 127.0.0.1:8000;                                              |
-|                                                                       |
-| # ntlm;                                                               |
-|                                                                       |
-| #}                                                                    |
-|                                                                       |
-| upstream ap_backend {                                                 |
-|                                                                       |
-| server 127.0.0.1:8000;                                                |
-|                                                                       |
-| }                                                                     |
-|                                                                       |
-| server {                                                              |
-|                                                                       |
-| listen 127.0.0.1:7080 proxy_protocol;                                 |
-|                                                                       |
-| location / {                                                          |
-|                                                                       |
-| proxy_pass http://127.0.0.1:9080;                                     |
-|                                                                       |
-| proxy_set_header x-forwarded-for $proxy_protocol_addr;                |
-|                                                                       |
-| }                                                                     |
-|                                                                       |
-| }                                                                     |
-|                                                                       |
-| server {                                                              |
-|                                                                       |
-| listen 127.0.0.1:9080 proxy_protocol;                                 |
-|                                                                       |
-| server_name \_;                                                       |
-|                                                                       |
-| proxy_headers_hash_max_size 2048;                                     |
-|                                                                       |
-| proxy_headers_hash_bucket_size 128;                                   |
-|                                                                       |
-| location /static {                                                    |
-|                                                                       |
-| proxy_pass http://ap_backend/api;                                     |
-|                                                                       |
-| }                                                                     |
-|                                                                       |
-| # location /portal/api/auth/ntlm {                                    |
-|                                                                       |
-| # proxy_pass http://ntlm_backend;                                     |
-|                                                                       |
-| # proxy_set_header X-Forwarded-For $proxy_protocol_addr;              |
-|                                                                       |
-| # proxy_buffering off;                                                |
-|                                                                       |
-| # proxy_http_version 1.1;                                             |
-|                                                                       |
-| # proxy_set_header Connection "";                                     |
-|                                                                       |
-| # }                                                                   |
-|                                                                       |
-| location ~ ^/$ {                                                      |
-|                                                                       |
-| return 301 https://svdi.somansa.com/portal;                           |
-|                                                                       |
-| }                                                                     |
-|                                                                       |
-| location / {                                                          |
-|                                                                       |
-| proxy_pass http://ap_backend;                                         |
-|                                                                       |
-| proxy_set_header X-Forwarded-For $proxy_protocol_addr;                |
-|                                                                       |
-| limit_except GET POST PUT PATCH {                                     |
-|                                                                       |
-| deny all;                                                             |
-|                                                                       |
-| }                                                                     |
-|                                                                       |
-| }                                                                     |
-|                                                                       |
-| location /prom-cloud {                                                |
-|                                                                       |
-| proxy_pass http://prometheus-openstack;                               |
-|                                                                       |
-| proxy_redirect off;                                                   |
-|                                                                       |
-| }                                                                     |
-|                                                                       |
-| location /prom-vd {                                                   |
-|                                                                       |
-| proxy_pass http://prometheus-vd;                                      |
-|                                                                       |
-| proxy_redirect off;                                                   |
-|                                                                       |
-| }                                                                     |
-|                                                                       |
-| }                                                                     |
-+=======================================================================+
-+-----------------------------------------------------------------------+
+    default_type  application/octet-stream;
 
-..
+    log_format  main  '$remote_addr - $remote_user [$time_local] "$request" '
+
+                      '$status $body_bytes_sent "$http_referer" '
+
+                      '"$http_user_agent" "$http_x_forwarded_for"';
+
+    #access_log  /var/log/nginx/access.log  main;
+
+    access_log off;
+
+    sendfile        on;
+
+    #tcp_nopush     on;
+
+    keepalive_timeout  65;
+
+    add_header Strict-Transport-Security "max-age=63072000" always;
+
+    #gzip  on;
+
+    include /etc/nginx/conf.d/*.conf;
+
+    server_tokens off;
+
+}
+```
+
+**#/etc/nginx/conf.d/00-external-upstreams.conf**
+```
+upstream prometheus-openstack {
+
+    server controller:3001;
+
+}
+
+upstream prometheus-vd {
+
+    server prom-vd:3001;
+
+}
+```
+
+
+**#/etc/nginx/conf.d/02-web-servers.conf**
+```
+#upstream ntlm_backend {
+#    server 127.0.0.1:8000;
+#    ntlm;
+#}
+
+upstream ap_backend {
+    server 127.0.0.1:8000;
+}
+
+server {
+    listen 127.0.0.1:7080 proxy_protocol;
+    location / {
+        proxy_pass http://127.0.0.1:9080;
+        proxy_set_header x-forwarded-for $proxy_protocol_addr;
+    }
+}
+
+server {
+    listen 127.0.0.1:9080 proxy_protocol;
+        server_name _;
+
+    proxy_headers_hash_max_size 2048;
+    proxy_headers_hash_bucket_size 128;
+
+    location /static {
+                proxy_pass http://ap_backend/api;
+    }
+
+#    location /portal/api/auth/ntlm {
+#        proxy_pass http://ntlm_backend;
+#               proxy_set_header X-Forwarded-For $proxy_protocol_addr;
+#        proxy_buffering off;
+#        proxy_http_version 1.1;
+#        proxy_set_header Connection "";
+#    }
+
+    location ~ ^/$ {
+        return 301 https://svdi.somansa.com/portal;
+    }
+
+    location / {
+        proxy_pass http://ap_backend;
+        proxy_set_header X-Forwarded-For $proxy_protocol_addr;
+        limit_except GET POST PUT PATCH {
+               deny all;
+        }
+    }
+
+    location /prom-cloud {
+        proxy_pass http://prometheus-openstack;
+        proxy_redirect   off;
+    }
+
+    location /prom-vd {
+        proxy_pass http://prometheus-vd;
+        proxy_redirect   off;
+    }
+}
+```
+
 
    **#/etc/nginx/modules-enabled/01-stream-js.conf**
-
-+-----------------------------------------------------------------------+
-| load_module modules/ngx_stream_js_module.so;                          |
-+=======================================================================+
-+-----------------------------------------------------------------------+
-
-..
+```
+load_module modules/ngx_stream_js_module.so;
+```
 
    **#/etc/nginx/modules-enabled/02-stream-servers.conf**
+```
+stream {
+        js_import "/somansa/mbroker/share/nginx-examples/mbrk.js";
+        js_set $upstream mbrk.upstream_type;
+        js_set $proxy_on mbrk.proxy_protocol_required;
 
-+-----------------------------------------------------------------------+
-| stream {                                                              |
-|                                                                       |
-| js_import "/somansa/mbroker/share/nginx-examples/mbrk.js";            |
-|                                                                       |
-| js_set $upstream mbrk.upstream_type;                                  |
-|                                                                       |
-| js_set $proxy_on mbrk.proxy_protocol_required;                        |
-|                                                                       |
-| # mbroker backend                                                     |
-|                                                                       |
-| upstream mbrkback                                                     |
-|                                                                       |
-| {                                                                     |
-|                                                                       |
-| # use ip and port for mbroker service                                 |
-|                                                                       |
-| server 127.0.0.1:7789;                                                |
-|                                                                       |
-| }                                                                     |
-|                                                                       |
-| # webserver backend                                                   |
-|                                                                       |
-| upstream httpback                                                     |
-|                                                                       |
-| {                                                                     |
-|                                                                       |
-| # use local nginx for serving http                                    |
-|                                                                       |
-| server 127.0.0.1:9080;                                                |
-|                                                                       |
-| }                                                                     |
-|                                                                       |
-| upstream tlsback                                                      |
-|                                                                       |
-| {                                                                     |
-|                                                                       |
-| # use local nginx for serving https                                   |
-|                                                                       |
-| server 127.0.0.1:7443;                                                |
-|                                                                       |
-| }                                                                     |
-|                                                                       |
-| upstream proxyback                                                    |
-|                                                                       |
-| {                                                                     |
-|                                                                       |
-| # use local nginx for serving http/https proxy                        |
-|                                                                       |
-| server 127.0.0.1:7080;                                                |
-|                                                                       |
-| }                                                                     |
-|                                                                       |
-| # default AUTO frontend                                               |
-|                                                                       |
-| server {                                                              |
-|                                                                       |
-| listen 80;                                                            |
-|                                                                       |
-| listen 443;                                                           |
-|                                                                       |
-| # detect mbrk before nginx core                                       |
-|                                                                       |
-| js_preread mbrk.detect_mbrk;                                          |
-|                                                                       |
-| proxy_connect_timeout 1s;                                             |
-|                                                                       |
-| proxy_pass $upstream;                                                 |
-|                                                                       |
-| proxy_protocol on;                                                    |
-|                                                                       |
-| }                                                                     |
-|                                                                       |
-| # proxyfied AUTO frontend                                             |
-|                                                                       |
-| server {                                                              |
-|                                                                       |
-| listen 90 proxy_protocol;                                             |
-|                                                                       |
-| set_real_ip_from 0.0.0.0/0;                                           |
-|                                                                       |
-| # detect mbrk before nginx core                                       |
-|                                                                       |
-| js_preread mbrk.detect_mbrk;                                          |
-|                                                                       |
-| proxy_connect_timeout 1s;                                             |
-|                                                                       |
-| proxy_pass $upstream;                                                 |
-|                                                                       |
-| proxy_protocol on;                                                    |
-|                                                                       |
-| }                                                                     |
-|                                                                       |
-| # TLS/SSL frontend                                                    |
-|                                                                       |
-| server {                                                              |
-|                                                                       |
-| listen 127.0.0.1:7443 ssl proxy_protocol;                             |
-|                                                                       |
-| set_real_ip_from 0.0.0.0/0;                                           |
-|                                                                       |
-| ssl_certificate /etc/nginx/ssl/ssl.pem;                               |
-|                                                                       |
-| ssl_certificate_key /etc/nginx/ssl/ssl.key;                           |
-|                                                                       |
-| ssl_protocols TLSv1.2 TLSv1.3;                                        |
-|                                                                       |
-| ssl_ciphers                                                           |
-| ECDHE-ECDSA-AES128-                                                   |
-| GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384: |
-| ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-C |
-| HACHA20-POLY1305:DHE-RSA-AES128-GCM-SHA256:DHE-RSA-AES256-GCM-SHA384; |
-|                                                                       |
-| #add_header Strict-Transport-Security "max-age=63072000" always;      |
-|                                                                       |
-| js_preread mbrk.detect_mbrk;                                          |
-|                                                                       |
-| proxy_connect_timeout 1s;                                             |
-|                                                                       |
-| proxy_pass $upstream;                                                 |
-|                                                                       |
-| proxy_protocol on;                                                    |
-|                                                                       |
-| }                                                                     |
-|                                                                       |
-| # MBRK frontend                                                       |
-|                                                                       |
-| server {                                                              |
-|                                                                       |
-| listen 127.0.0.1:7789 proxy_protocol;                                 |
-|                                                                       |
-| proxy_connect_timeout 5s;                                             |
-|                                                                       |
-| proxy_pass 127.0.0.1:9789;                                            |
-|                                                                       |
-| }                                                                     |
-|                                                                       |
-| }                                                                     |
-+=======================================================================+
-+-----------------------------------------------------------------------+
+        # mbroker backend
+        upstream mbrkback
+        {
+                # use ip and port for mbroker service
+                server 127.0.0.1:7789;
+        }
 
-HAProxy 설정
-------------
+        # webserver backend
+        upstream httpback
+        {
+                # use local nginx for serving http
+                server 127.0.0.1:9080;
+        }
 
--  Galera Cluster의 WSREP Deadlock 을 회피하기 위해 하나의 DB로만
-   억세스하기 위해 사용
+        upstream tlsback
+        {
+                # use local nginx for serving https
+                server 127.0.0.1:7443;
+        }
 
-..
+        upstream proxyback
+        {
+                # use local nginx for serving http/https proxy
+                server 127.0.0.1:7080;
+        }
 
-   # /etc/haproxy/haproxy.cfg
+    # default AUTO frontend
+        server {
+                listen 80;
+                listen 443;
 
-+-----------------------------------------------------------------------+
-| global                                                                |
-|                                                                       |
-| log 127.0.0.1 local2                                                  |
-|                                                                       |
-| maxconn 1024                                                          |
-|                                                                       |
-| user root                                                             |
-|                                                                       |
-| group root                                                            |
-|                                                                       |
-| daemon                                                                |
-|                                                                       |
-| stats socket /var/run/haproxy.sock mode 600 level admin               |
-|                                                                       |
-| defaults                                                              |
-|                                                                       |
-| log global                                                            |
-|                                                                       |
-| mode tcp                                                              |
-|                                                                       |
-| option dontlognull                                                    |
-|                                                                       |
-| option tcp-smart-accept                                               |
-|                                                                       |
-| option tcp-smart-connect                                              |
-|                                                                       |
-| option redispatch                                                     |
-|                                                                       |
-| retries 3                                                             |
-|                                                                       |
-| timeout connect 10s                                                   |
-|                                                                       |
-| timeout client 480m                                                   |
-|                                                                       |
-| timeout server 480m                                                   |
-|                                                                       |
-| frontend mysql_cluster_frontend                                       |
-|                                                                       |
-| bind \*:3306                                                          |
-|                                                                       |
-| mode tcp                                                              |
-|                                                                       |
-| option tcplog                                                         |
-|                                                                       |
-| default_backend galera_cluster_backend                                |
-|                                                                       |
-| backend galera_cluster_backend                                        |
-|                                                                       |
-| mode tcp                                                              |
-|                                                                       |
-| option tcpka                                                          |
-|                                                                       |
-| balance leastconn                                                     |
-|                                                                       |
-| server VD-i_MariaDB-1 10.104.72.7:3306 check weight 1                 |
-|                                                                       |
-| server VD-i_MariaDB-2 10.104.72.8:3306 check backup                   |
-|                                                                       |
-| server VD-i_MariaDB-3 10.104.72.9:3306 check backup                   |
-|                                                                       |
-| listen stats                                                          |
-|                                                                       |
-| bind \*:9000                                                          |
-|                                                                       |
-| mode http                                                             |
-|                                                                       |
-| log global                                                            |
-|                                                                       |
-| stats enable                                                          |
-|                                                                       |
-| stats refresh 5s                                                      |
-|                                                                       |
-| stats uri /stats                                                      |
-|                                                                       |
-| stats realm HAProxy\\ Statistics                                      |
-|                                                                       |
-| stats auth admin:myPassword!                                          |
-|                                                                       |
-| stats admin if TRUE                                                   |
-+=======================================================================+
-+-----------------------------------------------------------------------+
+                # detect mbrk before nginx core
+                js_preread mbrk.detect_mbrk;
 
-Mbroker 설치
-------------
+				proxy_connect_timeout 1s;
+                proxy_pass $upstream;
+                proxy_protocol on;
+        }
 
-   # /somansa/mbroker/share/nginx-examples/mbrk.js
+    # proxyfied AUTO frontend
+        server {
+                listen 90 proxy_protocol;
+                set_real_ip_from 0.0.0.0/0;
 
-+-----------------------------------------------------------------------+
-| var is_mbrk = 0;                                                      |
-|                                                                       |
-| var is_tls = 0;                                                       |
-|                                                                       |
-| var is_proxy = 0;                                                     |
-|                                                                       |
-| function detect_mbrk(s) {                                             |
-|                                                                       |
-| s.on('upload', function (data, flags) {                               |
-|                                                                       |
-| if(data.startsWith('MBRK') == true)                                   |
-|                                                                       |
-| {                                                                     |
-|                                                                       |
-| is_mbrk = 1;                                                          |
-|                                                                       |
-| }                                                                     |
-|                                                                       |
-| if(data.startsWith('\\x05\\x01') == true)                             |
-|                                                                       |
-| {                                                                     |
-|                                                                       |
-| is_mbrk = 1;                                                          |
-|                                                                       |
-| }                                                                     |
-|                                                                       |
-| if(data.startsWith('\\x05\\x02') == true)                             |
-|                                                                       |
-| {                                                                     |
-|                                                                       |
-| is_mbrk = 1;                                                          |
-|                                                                       |
-| }                                                                     |
-|                                                                       |
-| if(data.startsWith('\\x16\\x03') == true)                             |
-|                                                                       |
-| {                                                                     |
-|                                                                       |
-| is_tls = 1;                                                           |
-|                                                                       |
-| }                                                                     |
-|                                                                       |
-| if(data.startsWith('GET http') == true)                               |
-|                                                                       |
-| {                                                                     |
-|                                                                       |
-| is_proxy = 1;                                                         |
-|                                                                       |
-| }                                                                     |
-|                                                                       |
-| if(data.startsWith('POST http') == true)                              |
-|                                                                       |
-| {                                                                     |
-|                                                                       |
-| is_proxy = 1;                                                         |
-|                                                                       |
-| }                                                                     |
-|                                                                       |
-| if(data.startsWith('CONNECT ') == true)                               |
-|                                                                       |
-| {                                                                     |
-|                                                                       |
-| is_proxy = 1;                                                         |
-|                                                                       |
-| }                                                                     |
-|                                                                       |
-| if (data.length \|\| flags.last)                                      |
-|                                                                       |
-| {                                                                     |
-|                                                                       |
-| s.done();                                                             |
-|                                                                       |
-| }                                                                     |
-|                                                                       |
-| });                                                                   |
-|                                                                       |
-| }                                                                     |
-|                                                                       |
-| function upstream_type(s) {                                           |
-|                                                                       |
-| if(is_mbrk == 1)                                                      |
-|                                                                       |
-| {                                                                     |
-|                                                                       |
-| return "mbrkback";                                                    |
-|                                                                       |
-| }                                                                     |
-|                                                                       |
-| if(is_tls == true)                                                    |
-|                                                                       |
-| {                                                                     |
-|                                                                       |
-| return "tlsback";                                                     |
-|                                                                       |
-| }                                                                     |
-|                                                                       |
-| if(is_proxy == true)                                                  |
-|                                                                       |
-| {                                                                     |
-|                                                                       |
-| return "proxyback";                                                   |
-|                                                                       |
-| }                                                                     |
-|                                                                       |
-| return "httpback";                                                    |
-|                                                                       |
-| }                                                                     |
-|                                                                       |
-| export default {detect_mbrk, upstream_type}                           |
-+=======================================================================+
-+-----------------------------------------------------------------------+
+				# detect mbrk before nginx core
+                js_preread mbrk.detect_mbrk;
 
-VSMGMT 설치
------------
+                proxy_connect_timeout 1s;
+                proxy_pass $upstream;
+                proxy_protocol on;
+        }
 
-1. .. rubric:: **VD-i MariaDB**
-      :name: vd-i-mariadb
+    # TLS/SSL frontend
+    server {
+        listen 127.0.0.1:7443 ssl proxy_protocol;
+        set_real_ip_from 0.0.0.0/0;
 
-   1. .. rubric:: 운영체재
-         :name: 운영체재-1
+        ssl_certificate     /etc/nginx/ssl/ssl.pem;
+        ssl_certificate_key /etc/nginx/ssl/ssl.key;
 
-2. .. rubric:: VD-i VSMetric
-      :name: vd-i-vsmetric
+        ssl_protocols TLSv1.2 TLSv1.3;
+        ssl_ciphers ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305:DHE-RSA-AES128-GCM-SHA256:DHE-RSA-AES256-GCM-SHA384;
 
-.. |텍스트이(가) 표시된 사진 자동 생성된 설명| image:: media/image33.png
-   :width: 5.40099in
-   :height: 3.63197in
+        #add_header Strict-Transport-Security "max-age=63072000" always;
+
+        js_preread mbrk.detect_mbrk;
+
+        proxy_connect_timeout 1s;
+        proxy_pass $upstream;
+        proxy_protocol on;
+    }
+
+    # MBRK frontend
+    server {
+        listen 127.0.0.1:7789 proxy_protocol;
+        proxy_connect_timeout 5s;
+        proxy_pass 127.0.0.1:9789;
+    }
+}
+```
+
+#### HAProxy 설정
+-  Galera Cluster의 WSREP Deadlock 을 회피하기 위해 하나의 DB로만 억세스하기 위해 사용
+
+   **\# /etc/haproxy/haproxy.cfg**
+```
+global
+        log 127.0.0.1   local2
+        maxconn 1024
+        user root
+        group root
+        daemon
+        stats socket /var/run/haproxy.sock mode 600 level admin
+defaults
+    log                     global
+    mode                    tcp
+    option                  dontlognull
+    option                  tcp-smart-accept
+    option                  tcp-smart-connect
+    option                  redispatch
+    retries                 3
+    timeout connect         10s
+    timeout client          480m
+    timeout server          480m
+frontend mysql_cluster_frontend
+    bind *:3306
+    mode tcp
+    option tcplog
+    default_backend galera_cluster_backend
+backend galera_cluster_backend
+    mode tcp
+    option tcpka
+    balance leastconn
+    server VD-i_MariaDB-1 10.104.72.7:3306  check weight 1
+    server VD-i_MariaDB-2 10.104.72.8:3306  check backup
+    server VD-i_MariaDB-3 10.104.72.9:3306  check backup
+listen stats
+        bind *:9000
+        mode http
+        log global
+        stats enable
+        stats refresh 5s
+        stats uri /stats
+        stats realm HAProxy\ Statistics
+        stats auth admin:myPassword!
+        stats admin if TRUE
+```
+
+
+#### Mbroker 설치
+
+**\# /somansa/mbroker/share/nginx-examples/mbrk.js**
+```
+var is_mbrk = 0;
+var is_tls = 0;
+var is_proxy = 0;
+
+function detect_mbrk(s) {
+    s.on('upload', function (data, flags) {
+        if(data.startsWith('MBRK') == true)
+        {
+            is_mbrk = 1;
+        }
+
+		if(data.startsWith('\x05\x01') == true)
+        {
+            is_mbrk = 1;
+        }
+
+		if(data.startsWith('\x05\x02') == true)
+        {
+            is_mbrk = 1;
+        }
+
+		if(data.startsWith('\x16\x03') == true)
+        {
+            is_tls = 1;
+        }
+
+        if(data.startsWith('GET http') == true)
+        {
+            is_proxy = 1;
+        }
+
+        if(data.startsWith('POST http') == true)
+        {
+            is_proxy = 1;
+        }
+
+        if(data.startsWith('CONNECT ') == true)
+        {
+            is_proxy = 1;
+        }
+
+        if (data.length || flags.last)
+        {
+            s.done();
+        }
+     });
+ }
+
+ function upstream_type(s) {
+    if(is_mbrk == 1)
+    {
+        return "mbrkback";
+    }
+
+    if(is_tls == true)
+    {
+        return "tlsback";
+    }
+
+    if(is_proxy == true)
+    {
+        return "proxyback";
+    }
+
+    return "httpback";
+}
+
+export default {detect_mbrk, upstream_type}
+```
+
+#### VSMGMT 설치
+
+
+### VD-i MariaDB
+#### 운영체계
+
+### VD-i VSMetric
