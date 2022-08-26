@@ -18,20 +18,19 @@
 
 ## **사전준비**
 ## Bond 인터페이스 구성
--  Kolla-ansible 로 배포하는 경우 인터페이스명을 지정합니다. 이 때 인터페이스 이름이 장비별로 다르면 배포가 되지 않기 때문에 bond 인터페이스를 생성해서 할당합니다.
+Kolla-ansible 로 배포하는 경우 인터페이스명을 지정합니다. 이 때 인터페이스 이름이 장비별로 다르면 배포가 되지 않기 때문에 bond 인터페이스를 생성해서 할당합니다.
 
    **\# Example**
 ```
-   MGMT – bond0
-   External – bondex
-   API – bond10
-   Tunnel – bond20
-   CephCluster – bond30
+MGMT – bond0
+External – bondex
+API – bond10
+Tunnel – bond20
+CephCluster – bond30
 ```
 
-
 ## OS 환경 설정
----
+
 **# root 비밀번호 설정 후, root로 접속**
 ```
 sudo passwd root
@@ -86,7 +85,7 @@ EOF
 
 
 ## 배포 서버의 공개키 배포
--  Deploy Node에서 Kolla-Ansible의 모든 Node에 대해 공개키를 등록하여 비밀번호 입력 없이 SSH 접속할 수 있도록 설정합니다.
+Deploy Node에서 Kolla-Ansible의 모든 Node에 대해 공개키를 등록하여 비밀번호 입력 없이 SSH 접속할 수 있도록 설정합니다.
 
 
 ## 물리서버 구성
@@ -97,8 +96,8 @@ EOF
 
 
 ## 배포(Deploy) 서버 구성
--  시스템 패키지와의 충돌을 피하기 위해, Python 가상 환경을 사용하여 설치합니다.
--  `pip install -U pip` 또는 `pip install --upgrade pip` 명령을 실행하지 않으면, 아래 ansible 설치에 실패하므로 주의합니다.
+시스템 패키지와의 충돌을 피하기 위해, Python 가상 환경을 사용하여 설치합니다.  
+`pip install -U pip` 또는 `pip install --upgrade pip` 명령을 실행하지 않으면, 아래 ansible 설치에 실패하므로 주의합니다.
 ```
 apt install python3-dev libffi-dev gcc libssl-dev -y
 
@@ -127,7 +126,7 @@ cp /path/to/venv/share/kolla-ansible/ansible/inventory/* /root/
 ```
 
 ## Inventory 파일 수정
--  아래 6개 필드에 실제 호스트네임을 기재합니다.
+아래 6개 필드에 실제 호스트네임을 기재합니다.
 ```
 [control]
 labvdi-control1
@@ -380,8 +379,8 @@ ceph_nova_keyring: "ceph.client.cinder.keyring"
 ```
 
 ## OverCloud 필수 패키지 배포
--  각 노드에 컨테이너를 실행하기 위한 런타임 (Docker) 패키지들을 배포합니다.
--  또한, 해당 배포를 통해 스토리지 노드에서 Ceph Cluster를 배포하기 위한 조건도 충족합니다.
+각 노드에 컨테이너를 실행하기 위한 런타임 (Docker) 패키지들을 배포합니다  
+또한, 해당 배포를 통해 스토리지 노드에서 Ceph Cluster를 배포하기 위한 조건도 충족합니다
 
 ```
 ~# kolla-ansible -i ~/multinode bootstrap-servers
@@ -407,20 +406,20 @@ apt install -y cephadm
 cephadm bootstrap --mon-ip 10.10.30.17 -c /root/ceph.conf --skip-monitoring-stack
 cephadm shell -- ceph -s
 ```
--  배포완료 후에는 대시보드에 접속하여 패스워드를 수정합니다.
+배포완료 후에는 대시보드에 접속하여 패스워드를 수정합니다.
 
    https://10.10.30.17:8443
    
 ![](media/image10.png)
 
 
--  storage1에서 다른 스토리지 노드로 공개키를 배포합니다.
+`storage1`에서 다른 스토리지 노드로 공개키를 배포합니다.
 ```
 ~# ssh-copy-id -f -i /etc/ceph/ceph.pub root@10.10.30.18
 ~# ssh-copy-id -f -i /etc/ceph/ceph.pub root@10.10.30.19
 ```
 
--  다른 스토리지노드를 Cluster에 등록합니다.
+다른 스토리지노드를 Cluster에 등록합니다.
 ```
 ~# cephadm shell -- ceph orch host add storage1 10.10.30.17 \_admin
 ~# cephadm shell -- ceph orch host add storage2 10.10.30.18 \_admin
@@ -431,8 +430,8 @@ cephadm shell -- ceph -s
 
 
 ## Ceph OSD 생성
-- Ceph DashBoard에 접속하여 좌측 Cluster 탭의 OSDs 항목을 클릭합니다.
-- Create 버튼을 누르고 Primary devices 클릭합니다. 화면에 Storage 노드에 연결된 HDD, SSD 디스크들이 보이면 해당 디스크를 필터(Model명 필수)를 통해 선택하고 생성합니다.
+Ceph DashBoard에 접속하여 좌측 Cluster 탭의 OSDs 항목을 클릭합니다  
+Create 버튼을 누르고 Primary devices 클릭합니다. 화면에 Storage 노드에 연결된 HDD, SSD 디스크들이 보이면 해당 디스크를 필터(Model명 필수)를 통해 선택하고 생성합니다.
 
 ![](media/image11.png)
 
@@ -495,7 +494,7 @@ scp ~/ceph-auth/ceph.client.cinder.keyring deploy:/etc/kolla/config/nova/
 ```
 
 ## glance.conf 생성
--  glance.conf의 경우, Deploy Node에서 별도로 생성해주어야 합니다
+glance.conf의 경우, Deploy Node에서 별도로 생성해야 합니다
 
 **\# /etc/kolla/config/glance/glance.conf**
 ```
@@ -506,12 +505,12 @@ show_image_direct_url = True
 
 
 ## Kolla-Ansible Openstack container 배포
-- 배포환경 사전 점검
+배포환경 사전 점검
 ```
 ~# kolla-ansible -i ~/multinode prechecks
 ```
 
-- 배포
+배포
 ```
 ~# kolla-ansible -i ~/multinode deploy
 ```  
@@ -519,8 +518,8 @@ show_image_direct_url = True
 
 
 ## Openstack CLI 설치
--  Kolla-ansible에는 openstack 클라이언트가 없으므로 직접 설치를 진행해야 합니다
--  설치는 아래 과정으로 진행합니다.
+Kolla-ansible에는 openstack 클라이언트가 없으므로 직접 설치를 진행해야 합니다  
+설치는 아래 과정으로 진행합니다.
 
 **\# Deploy Node**
 ```
@@ -532,14 +531,14 @@ kolla-ansible post-deploy
 
 source /etc/kolla/admin-openrc.sh
 ```
--  설치 후 `/path/to/venv/bin/activate` 와  `/etc/kolla/admin-openrc.sh` 파일을 source 명령으로 import 하면 openstack 명령어를 사용할 수 있습니다.
+설치 후 `/path/to/venv/bin/activate` 와  `/etc/kolla/admin-openrc.sh` 파일을 source 명령으로 import 하면 openstack 명령어를 사용할 수 있습니다.
 
 
 
 ## **Octavia 로드밸런서 구성**
 
 ## Amphora 이미지
--  Amphora 이미지는 빌드환경에 민감하므로 저장해둔 qcow2 이미지를 활용합니다.
+Amphora 이미지는 빌드환경에 민감하므로 저장해둔 qcow2 이미지를 활용합니다.
 
 >**Amphora 이미지 Build**
 >
@@ -561,9 +560,9 @@ source /etc/kolla/admin-openrc.sh
 
 
 ## Amphora 인스턴스 라우팅 설정
-- 로드 밸런서가 제대로 작동하려면 Compute 노드에서 VM으로 동작 중인 Amphora 인스턴스와 Control Node에서 컨테이너로 동작하는 Octavia 컨테이너간에 통신이 필요하다. 이를 위해 모든 Control Node에서 라우팅 설정을 해야 합니다.
+로드 밸런서가 제대로 작동하려면 Compute 노드에서 VM으로 동작 중인 Amphora 인스턴스와 Control Node에서 컨테이너로 동작하는 Octavia 컨테이너간에 통신이 필요합니다. 이를 위해 모든 Control Node에서 라우팅 설정을 해야 합니다.
 
-   **# 가능하면 lb-mgmt-net 네트워크를 위한 전용 라우터를 생성합니다.**
+   **# 가능하면 lb-mgmt-net 네트워크를 위한 전용 라우터를 생성합니다.**  
    **# openstack network에 생성한 router IP는 10.104.41.211 입니다.**
 ```
 ~# route add -net 20.0.0.0/24 gw 10.104.41.211
@@ -571,8 +570,9 @@ source /etc/kolla/admin-openrc.sh
    
 
 ## 로드밸런서 생성
-- Octavia 로드밸런서는 가용성존(AvailabilityZone)을 설정할 수 없습니다.  따라서 생성해야 하는 하이퍼바이저를 제외한 다른 하이퍼바이저는 비활성화한 후 진행합니다
-- 접속하는 사용자의 실제 IP를 전달하기 위해서는 PROXY-PROTOCOL을 사용해야 하며 PROXY 헤더를 추가하기 위해서는 리스너를 CLI 로 생성해야 합니다. 따라서 먼저 로드밸런서만 생성합니다.
+Octavia 로드밸런서는 가용성존(AvailabilityZone)을 설정할 수 없습니다.  따라서 생성해야 하는 하이퍼바이저를 제외한 다른 하이퍼바이저는 비활성화한 후 진행합니다  
+접속하는 사용자의 실제 IP를 전달하기 위해서는 PROXY-PROTOCOL을 사용해야 하며 PROXY 헤더를 추가하기 위해서는 리스너를 CLI 로 생성해야 합니다. 따라서 먼저 로드밸런서만 생성합니다.  
+
 ![](media/image13.png)
 
 

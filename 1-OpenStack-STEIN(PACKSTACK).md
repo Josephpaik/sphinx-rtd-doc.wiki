@@ -642,10 +642,10 @@ backend nova_placement_back
 ```
 
 ## HA - Network 구성
--  네트워크 노드의 HA 는 Openstack Neutron의 Failover 기능을 사용합니다.
+네트워크 노드의 HA 는 Openstack Neutron의 Failover 기능을 사용합니다.
 
 ## Configuring Layer 3 high availability (HA)
--  Controller
+Controller
 ---
 **# /etc/neutron/neutron.conf**
 
@@ -674,20 +674,20 @@ OPENSTACK_NEUTRON_NETWORK = {
 
 ## L3 HA 구성 검증
 
--  네트워크 노드에서 아래의 명령어로 활성화되어서 IP를 들고있는 물리적
-   노드를 찾는다.
+네트워크 노드에서 아래의 명령어로 활성화되어서 IP를 들고있는 물리적 노드를 찾습니다.
 ```
 ~# ip netns
 ~# ip netns exec qrouter-dbecd93b-45c1-4445-a19f-86fd7bafe0b8 ip a
 ```
    
--  활성화되어있는 qrouter 에서 ha 포트의 링크를 다운 시키면 자동으로 다른 물리적 노드의 qrouter 가 IP를 가져오며 활성화된다. Failover 될 때 네트워크 단절 없이 ping 1개 빠지는 수준이므로 별로 걱정 안해도 된다.
+활성화되어있는 qrouter 에서 ha 포트의 링크를 다운 시키면 자동으로 다른 물리적 노드의 qrouter 가 IP를 가져오며 활성화됩니다  
+Failover 될 때 네트워크 단절 없이 ping 1개 정도 유실되는 수준이므로 영향은 미미합니다
 ```
 ~# ip netns exec qrouter-dbecd93b-45c1-4445-a19f-86fd7bafe0b8 ip link set ha-b32b8df3-9b down
 ```
 
 ## High-availability for DHCP
--  Controller
+**Controller**
 ```
 #/etc/neutron/neutron.conf
 
@@ -696,7 +696,8 @@ dhcp_agents_per_network = 3
 ```
 
 ## High-availability for LBaasV2
--  Controller / Network
+
+**Controller / Network**
 ```
 # /etc/neutron/neutron_lbaas.conf
 
@@ -710,12 +711,12 @@ allow_automatic_lbaas_agent_failover=True
 # Openstack(Stein) Tuning for VD-i
 
 ## 성능 최적화 참고자료
--  아래의 표는 인텔에서 작성한 “Performance Optimization Study: China Railway’s Ultra-large Scale OpenStack\* Industry Cloud Based on Intel® Architecture” 의 파라메터 조정 수치이며 VD-i에서 실제 적용된 항목은 마스킹(노란색) 되어있습니다.
+아래의 표는 인텔에서 작성한 “Performance Optimization Study: China Railway’s Ultra-large Scale OpenStack\* Industry Cloud Based on Intel® Architecture” 의 파라메터 조정 수치이며 VD-i에서 실제 적용된 항목은 마스킹(노란색) 되어있습니다.
 ![](media/image_2022-08-24_135531.png)
 ![](media/image_2022-08-24_135620.png)
 
 
-**Openstack에 실제 적용한 튜닝 설정**
+**Openstack에 실제 적용한 튜닝 설정사항**
 ![](media/image_2022-08-24_140325.png)
 
 
@@ -785,15 +786,15 @@ tcp6       0      0 :::22          :::*          L
 tcp6       0      0 :::8000        :::*          LISTEN    24006/node
 ```
 
-- 오픈하지 않은 포트에 대해 해당 서비스를 기동합니다.
+오픈하지 않은 포트에 대해 해당 서비스를 기동합니다.
 ```
 nginx : 80, 443, 7443, 90, 7789, 9080
 mbroker : 9789
 vsmgmt : 8000
 ```
 
-### Openstack Service
--  /var/log 하위의 Openstack 서비스에서 공통적으로 발생하는 로그에 대한 조치
+## Openstack Service
+/var/log 하위의 Openstack 서비스에서 공통적으로 발생하는 로그에 대한 조치
 
 증 상 | 원 인 | 조 치 
 ---|---|---
@@ -801,68 +802,65 @@ connection pool is full | 대규모 클러스터 환경에서 발생하는 이�
 AMQP server is unreachable  | Openstack서비스와  Rabbitmq 간의 통신 에러 |통신구간 확인 및  rabbimq-server 서비스 점검
 
 
-#### Database
+## **Database**
 
-##### DBConnectionError
--  에러로그
+## DBConnectionError
+**에러로그**
 ```
 RemoteError: Remote error: DBConnectionError (pymysql.err.OperationalError)
 (2003, "Can't connect to MySQL server on '[DATABASE_IP]' ([Errno 111] ECONNREFUSED)")
 ```
-- 조치 : DATABASE_IP에 대한 네트워크 연결을 점검합니다. 연결에 이상이 없으면 MariaDB의 커넥션 파라메터 점검합니다
+**조치** : DATABASE_IP에 대한 네트워크 연결을 점검합니다. 연결에 이상이 없으면 MariaDB의 커넥션 파라메터 점검합니다
 
-##### DBError
--  에러로그
+## DBError
+**에러로그**
 ```
 Remote error: DBError (pymysql.err.InternalError) (1129, u"Host '10.104.71.14' is blocked because of many connection errors; unblock with 'mysqladmin flush-hosts'")
 ```
 
--  조치 : DB 커넥션 비정상 종료로 인해 IP가 차단된 것으로 MariaDB에 접속하여 `mysqladmin flush-hosts` 명령어로 임시조치 이후 DB와 서비스 통신구간의 timeout 설정이 충분한지 확인합니다.
+조치 : DB 커넥션 비정상 종료로 인해 IP가 차단된 것으로 MariaDB에 접속하여 `mysqladmin flush-hosts` 명령어로 임시조치 이후 DB와 서비스 통신구간의 timeout 설정이 충분한지 확인합니다.
 
 
-### Network Fail
+## **Network Fail**
 
-#### Neutron LBaaSV2
--  LBaasSV2 서비스는 리눅스 네임스페이스에서 생성한 인터페이스를 사용하며 삼중화 구성되어있습니다. 그리고 삼중화 네트워크 노드중 1대에서만 구동해야하며 만약 중복실행되는 경우 같은 네트워크내에 동일 IP가 중복되어 라우팅 오류가 발생합니다
+## Neutron LBaaSV2
+LBaasSV2 서비스는 리눅스 네임스페이스에서 생성한 인터페이스를 사용하며 삼중화 구성되어 있습니다. 그리고 삼중화 네트워크 노드중 1대에서만 구동해야 하며 만약 중복실행하는 경우 같은 네트워크내에 동일 IP가 중복되어 라우팅 오류가 발생합니다
 
--  Openstack Dashboard > 프로젝트 > 네트워크 > Neutron LoadBalancer 에서 로드밸런서의 UUID 를 확인한 다음 네트워크 서버에서 `ip netns` 명령어로 아래와 같이 세개의 노드 중에 하나만 있는지 확인합니다. UUID가 다르면 문제없습니다.
+Openstack Dashboard > 프로젝트 > 네트워크 > Neutron LoadBalancer 에서 로드밸런서의 UUID 를 확인한 다음 네트워크 서버에서 `ip netns` 명령어로 아래와 같이 세개의 노드 중에 하나만 있는지 확인합니다. UUID가 다르면 문제없습니다.
+```
+[root@svdi-network1 ~]# ip netns
+qdhcp-41b925ea-260c-4244-b160-576246f13c7a (id: 2)
+qlbaas-cded1ade-6e88-495a-9e64-d7b807775384 (id: 13)  /중요/
+qrouter-623a85da-674f-4ed7-8cf1-610871b3c181 (id: 9)
 
->[root@svdi-network1 ~]# ip netns
->qdhcp-41b925ea-260c-4244-b160-576246f13c7a (id: 2)
->**qlbaas-cded1ade-6e88-495a-9e64-d7b807775384 (id: 13)**
->qrouter-623a85da-674f-4ed7-8cf1-610871b3c181 (id: 9)
+[root@svdi-network2 ~]# ip netns
+qdhcp-a4ea948a-534d-4192-b55d-4480b545f393 (id: 4)
+qrouter-623a85da-674f-4ed7-8cf1-610871b3c181 (id: 9)
 
->[root@svdi-network2 ~]# ip netns
->qdhcp-a4ea948a-534d-4192-b55d-4480b545f393 (id: 4)
->qrouter-623a85da-674f-4ed7-8cf1-610871b3c181 (id: 9)
+[root@svdi-network3 ~]# ip netns
+qdhcp-0dfc3d78-3c03-4d58-aba8-cad71c64b84e (id: 12)
+qrouter-623a85da-674f-4ed7-8cf1-610871b3c181 (id: 9)  
+```
 
->[root@svdi-network3 ~]# ip netns
->qdhcp-0dfc3d78-3c03-4d58-aba8-cad71c64b84e (id: 12)
->qrouter-623a85da-674f-4ed7-8cf1-610871b3c181 (id: 9)  
+## Proxy-ARP
+Openstack 환경에 NAT를 사용하지 않고 VD에 실제 IP를 할당하기 위해서는 Proxy-arp 를 qrouter에 적용해야 합니다. 문제발생시 Openstack 내부와 외부망이 통신이 불가능해집니다.  
+호스트서버에서 아래의 스크립트를 실행하면 서버 내 모든 qrouter에 proxy-arp 를 활성화 합니다
 
-
-#### Proxy-ARP
-- Openstack 환경에 NAT를 사용하지 않고 VD에 실제 IP를 할당하기 위해서는 Proxy-arp 를 qrouter에 적용해야 합니다.
-- 문제발생시 Openstack 내부와 외부망이 통신이 불가능해집니다.
-- 호스트서버에서 아래의 스크립트를 실행하면 서버 내 모든 qrouter에 proxy-arp 를 활성화 합니다
-
-Network #1, #2, #3
+**Network #1, #2, #3**
 ``` 
  ~# sh /root/set_proxy_arp.sh
 ```
 
 
-### VD Instance Fail
-- Nova 인스턴스 장애 상황에 대한 조치
-- Openstack 대시보드에서 `Status` 가 Error 로 표시된 인스턴스의 이름을 클릭하면, 해당 인스턴스 상태변경에 대한 에러내용을 확인할 수 있습니다.
+## VD Instance Fail
+Nova 인스턴스 장애 상황에 대한 조치  
+Openstack 대시보드에서 `Status` 가 Error 로 표시된 인스턴스의 이름을 클릭하면, 해당 인스턴스 상태변경에 대한 에러내용을 확인할 수 있습니다.
 
-#### Instance Status - Error
+## Instance Status - Error
 1) Openstack Project에 할당된 Quata(인스턴스/볼륨/네트워크포트)가 초과되었는지 확인합니다.
-2) Block Device Allocation Failed : 볼륨 생성 시간이 MessagingQueue Timeout 보다 오래 걸려 발생하므로 볼륨 생성에 이상이 없는지, /etc/nova/nova.conf의 rpc_response_timeout 값이 600 이상인지 확인합니다. 스냅샷 기반에서 생성한 경우 이런 장애는 거의 발생하지 않는다.
+2) Block Device Allocation Failed : 볼륨 생성 시간이 MessagingQueue Timeout 보다 오래 걸려 발생하므로 볼륨 생성에 이상이 없는지, /etc/nova/nova.conf의 rpc_response_timeout 값이 600 이상인지 확인합니다. 스냅샷 기반으로 생성한 경우 이런 장애는 거의 발생하지 않습니다.
 
-
->[!INFO]
->Error 상태인 VD(인스턴스)의 데이터를 반드시 복구해야 하는 경우
+>**Error 상태인 VD(인스턴스)의 데이터를 반드시 복구해야 하는 경우**  
 >(복구조건 - 볼륨이 살아있고 깨지거나 하는 손상이 없어야 합니다)
 >1. 인스턴스를 제거할 경우 볼륨이 같이 사라질 수 있으므로 해당 볼륨의 스냅샷을 생성합니다
 >2. 사용자 VD를 새로 생성하거나 재생성합니다
@@ -870,13 +868,11 @@ Network #1, #2, #3
 >4. 재생성한 VD에서 추가드라이브로 복구한 볼륨을 확인할 수 있습니다.
 
 
-#### VirtualInterfaceCreateException
-- 에러로그
+## VirtualInterfaceCreateException
+**에러로그:**
 ```
 VirtualInterfaceCreateException
 ```
-- 조치
+**조치:**
 1) 인스턴스에 할당할 가상인터페이스 생성 실패로 Controller 노드의 neutron-server 서비스 상태 또는 통신 상태를 점검합니다
 2) 할당할 Private Network 에서 포트 Quata 가 초과 되었는지 임의로 포트생성이 가능한지 확인합니다
-
-
