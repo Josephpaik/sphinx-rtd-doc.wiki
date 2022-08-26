@@ -9,12 +9,12 @@
 
 ![](media/image38.png)
 
-## 사전 작업
+# 사전 작업
+{ }
 
+# VD-i 인프라 구축
 
-## VD-i 인프라 구축
-
-## VD-i 브로커
+## **VD-i 브로커**
 
 ## 운영체계
 -  OS : Ubuntu 18.04.5 LTS ( 20.04로 전환필요 )
@@ -374,9 +374,9 @@ export default {detect_mbrk, upstream_type}
 ```
 
 #### VSMGMT 설치
-
+{ }
 
 ## VD-i MariaDB
-#### 운영체계
-
+## 운영체계
+{ }
 ## VD-i VSMetric
