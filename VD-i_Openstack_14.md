@@ -14,37 +14,36 @@
 
 ## VD-i 인프라 구축
 
-### VD-i 브로커
+## VD-i 브로커
 
-#### 운영체계
--  **20.04로 했어야………………**
--  OS : Ubuntu 18.04.5 LTS
+## 운영체계
+-  OS : Ubuntu 18.04.5 LTS ( 20.04로 전환필요 )
 -  Kernel : 4.15.0-176-generic
 
-#### 필수 패키지 설치
+## 필수 패키지 설치
 -  apt install -y nginx haproxy
 
-#### Debian 패키지로 설치하기
+## Debian 패키지로 설치하기
 -  nginx / mbroker / vsmgmt 를 모두 설치하는 Debian 패키지 제작
 
    `debian -i vdi-broker-1.0.1-0.deb`
 
 
-#### Nginx 설정
+## Nginx 설정
 -  3.2. VD-i 데이터 흐름도에 따라 Nginx upstream을 구성합니다
 
-##### Config 파일
+## Config 파일
 \# /etc/hosts
 
-\# /etc/nginx
+\# /etc/nginx  
 -       nginx.conf
 
-\# /etc/nginx/conf.d
--       00-external-upstreams.conf
+\# /etc/nginx/conf.d  
+-       00-external-upstreams.conf  
 -       02-web-servers.conf
 
-\# /etc/nginx/modules-enabled
--       01-stream-js.conf
+\# /etc/nginx/modules-enabled  
+-       01-stream-js.conf  
 -       02-stream-servers.conf
 
 
@@ -252,8 +251,8 @@ stream {
 }
 ```
 
-#### HAProxy 설정
--  Galera Cluster의 WSREP Deadlock 을 회피하기 위해 하나의 DB로만 억세스하기 위해 사용
+## HAProxy 설정
+Galera Cluster의 WSREP Deadlock 을 회피하기 위해 하나의 DB로만 억세스하기 위해 사용
 
    **\# /etc/haproxy/haproxy.cfg**
 ```
@@ -300,7 +299,7 @@ listen stats
 ```
 
 
-#### Mbroker 설치
+## Mbroker 설치
 
 **\# /somansa/mbroker/share/nginx-examples/mbrk.js**
 ```
@@ -377,7 +376,7 @@ export default {detect_mbrk, upstream_type}
 #### VSMGMT 설치
 
 
-### VD-i MariaDB
+## VD-i MariaDB
 #### 운영체계
 
-### VD-i VSMetric
+## VD-i VSMetric

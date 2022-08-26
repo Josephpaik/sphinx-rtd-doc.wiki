@@ -1,24 +1,26 @@
 # Openstack - Wallaby ( Kolla-Ansible )
+[홈으로](Home.md)
 
-## 기본요구사항
+## **기본요구사항**
+---
 
-### 운영체제
+## 운영체계
 -  OS : Ubuntu 20.04.3 LTS
 -  Kernel : 5.4.0-113-generic
 
-### Openstack
+## Openstack
 -  Wallaby : Kolla-ansible 중 출시 후 1년 이상 경과하여 안정성을 기대할 수 있는 버전
 
-### Kolla-ansible
+## Kolla-ansible
 -  ansible : 2.9
 -  kolla-ansible : stable/wallaby
 
 
-## 사전준비
-### Bond 인터페이스 구성
+## **사전준비**
+## Bond 인터페이스 구성
 -  Kolla-ansible 로 배포하는 경우 인터페이스명을 지정합니다. 이 때 인터페이스 이름이 장비별로 다르면 배포가 되지 않기 때문에 bond 인터페이스를 생성해서 할당합니다.
 
-   \# Example
+   **\# Example**
 ```
    MGMT – bond0
    External – bondex
@@ -28,7 +30,7 @@
 ```
 
 
-### OS 환경 설정
+## OS 환경 설정
 ---
 **# root 비밀번호 설정 후, root로 접속**
 ```
@@ -83,7 +85,7 @@ EOF
 ---
 
 
-### 배포 서버의 공개키 배포
+## 배포 서버의 공개키 배포
 -  Deploy Node에서 Kolla-Ansible의 모든 Node에 대해 공개키를 등록하여 비밀번호 입력 없이 SSH 접속할 수 있도록 설정합니다.
 
 
@@ -111,7 +113,7 @@ pip install -U pip                               
 pip install git+https://github.com/ansible/ansible.git@stable-2.9
 ```
 
-### Kolla-Ansible 설치
+## Kolla-Ansible 설치
 ```
 pip install git+https://opendev.org/openstack/kolla-ansible@stable/wallaby
 
@@ -124,7 +126,7 @@ cp -r /path/to/venv/share/kolla-ansible/etc_examples/kolla/* /etc/kolla
 cp /path/to/venv/share/kolla-ansible/ansible/inventory/* /root/
 ```
 
-### Inventory 파일 수정
+## Inventory 파일 수정
 -  아래 6개 필드에 실제 호스트네임을 기재합니다.
 ```
 [control]
@@ -158,7 +160,7 @@ labvdi-storage3
 labvdi-deploy
 ```
 
--  inventory 파일이 등록된 호스트에 대해, 아래 명령어로 통신을 확인합니다.
+inventory 파일이 등록된 호스트에 대해, 아래 명령어로 통신을 확인합니다.
 ```
 ~# ansible -i ~/multinode_test all -m ping
 ```
@@ -241,9 +243,9 @@ labvdi-compute1 | SUCCESS => {
 }
 ```
 
-### passwords.yml 생성
-- 아래 명령으로 `/etc/kolla/passwords.yml` 파일을 생성합니다. 패스워드는 랜덤으로 자동생성된다.
-- 수기 입력이 필요한 비밀번호는 비밀번호 작성규칙에 맞는 문자열을 사용하여 자동생성된 비밀번호를 대체합니다
+## passwords.yml 생성
+아래 명령으로 `/etc/kolla/passwords.yml` 파일을 생성합니다. 패스워드는 랜덤으로 자동생성된다.
+수기 입력이 필요한 비밀번호는 비밀번호 작성규칙에 맞는 문자열을 사용하여 자동생성된 비밀번호를 대체합니다
 
 ```
 ~# kolla-genpwd
@@ -263,16 +265,15 @@ keystone_admin_password:
 ---
 
 
-### Octavia 인증서 생성
--  Octavia에서 amphora 인스턴스에 접속할 수 있는 ssl 인증서를 생성합니다.
+## Octavia 인증서 생성
+Octavia에서 amphora 인스턴스에 접속할 수 있는 ssl 인증서를 생성합니다.
 ```
 ~# kolla-ansible octavia-certificates
 ```
 
-### globals.yml 구성
--  원본파일 :
-   /path/to/venv/share/kolla-ansible/etc_examples/kolla/globals.yml
--  packstack 기준으로 보면 answer.txt 파일의 역할이다. 수정하면 손이 많이 가므로 아래의 파일 기반으로 작업합니다
+## globals.yml 구성
+원본파일 : `/path/to/venv/share/kolla-ansible/etc_examples/kolla/globals.yml
+packstack` 기준으로 보면 `answer.txt` 파일의 역할입니다. 수정하면 손이 많이 가므로 아래의 파일 기반으로 작업합니다
 ```
 kolla_base_distro: "ubuntu"
 kolla_install_type: "source"
@@ -378,8 +379,7 @@ cinder_backup_driver: "ceph"
 ceph_nova_keyring: "ceph.client.cinder.keyring"
 ```
 
-
-### OverCloud 필수 패키지 배포
+## OverCloud 필수 패키지 배포
 -  각 노드에 컨테이너를 실행하기 위한 런타임 (Docker) 패키지들을 배포합니다.
 -  또한, 해당 배포를 통해 스토리지 노드에서 Ceph Cluster를 배포하기 위한 조건도 충족합니다.
 
@@ -388,11 +388,11 @@ ceph_nova_keyring: "ceph.client.cinder.keyring"
 ```
    
 
-### Ceph Cluster 구성
--  **Cephadm 으로 진행하는 배포작업은 Storage1 노드에서 진행합니다.**
+## Ceph Cluster 구성
+(중요)Cephadm 으로 진행하는 배포작업은 Storage1 노드에서 진행합니다.
 
-#### Cephadm 패키지 설치 및 Ceph Cluster 배포
--  `globals.yml` 에 ceph 관련 설정이 있으므로, Overcloud에 openstack 배포 작업전에 ceph 관련 설정과 배포를 해주어야 합니다.
+## Cephadm 패키지 설치 및 Ceph Cluster 배포
+`globals.yml` 에 ceph 관련 설정이 있으므로, Overcloud에 openstack 배포 작업전에 ceph 관련 설정과 배포를 해주어야 합니다.
 ```
 # Storage1
 # Create /root/ceph.conf
@@ -430,7 +430,7 @@ cephadm shell -- ceph -s
 ```
 
 
-#### Ceph OSD 생성
+## Ceph OSD 생성
 - Ceph DashBoard에 접속하여 좌측 Cluster 탭의 OSDs 항목을 클릭합니다.
 - Create 버튼을 누르고 Primary devices 클릭합니다. 화면에 Storage 노드에 연결된 HDD, SSD 디스크들이 보이면 해당 디스크를 필터(Model명 필수)를 통해 선택하고 생성합니다.
 
@@ -438,7 +438,7 @@ cephadm shell -- ceph -s
 
 ![](media/image12.png)
 
-#### Ceph Pool 생성
+## Ceph Pool 생성
 ```
 cephadm shell -- ceph osd pool create volumes       // Cinder-Volume용
 cephadm shell -- ceph osd pool create images        // Glance용
@@ -449,7 +449,7 @@ cephadm shell -- rbd pool init backups
 ```
 
 
-#### Ceph Pool Keyring 생성 및 Deploy 노드로 복사
+## Ceph Pool Keyring 생성 및 Deploy 노드로 복사
 ```
 mkdir -p ~/ceph-auth
 
@@ -494,7 +494,7 @@ scp ~/ceph-auth/ceph.client.cinder* deploy:/etc/kolla/config/cinder/cinder-backu
 scp ~/ceph-auth/ceph.client.cinder.keyring deploy:/etc/kolla/config/nova/
 ```
 
-#### glance.conf 생성
+## glance.conf 생성
 -  glance.conf의 경우, Deploy Node에서 별도로 생성해주어야 합니다
 
 **\# /etc/kolla/config/glance/glance.conf**
@@ -532,16 +532,15 @@ kolla-ansible post-deploy
 
 source /etc/kolla/admin-openrc.sh
 ```
--  설치 후 `/path/to/venv/bin/activate` 와  `/etc/kolla/admin-openrc.sh` 파일을 source 명령으로 import 하면 openstack 명령어를 사용할 수 있다.
+-  설치 후 `/path/to/venv/bin/activate` 와  `/etc/kolla/admin-openrc.sh` 파일을 source 명령으로 import 하면 openstack 명령어를 사용할 수 있습니다.
 
 
 
 ## **Octavia 로드밸런서 구성**
 
-### Amphora 이미지
+## Amphora 이미지
 -  Amphora 이미지는 빌드환경에 민감하므로 저장해둔 qcow2 이미지를 활용합니다.
 
->[!Reference] 
 >**Amphora 이미지 Build**
 >
 >sudo apt -y install debootstrap qemu-utils git kpartx
@@ -561,23 +560,23 @@ source /etc/kolla/admin-openrc.sh
 >--property hw_architecture='x86_64' --property hw_rng_model=virtio
 
 
-### Amphora 인스턴스 라우팅 설정
+## Amphora 인스턴스 라우팅 설정
 - 로드 밸런서가 제대로 작동하려면 Compute 노드에서 VM으로 동작 중인 Amphora 인스턴스와 Control Node에서 컨테이너로 동작하는 Octavia 컨테이너간에 통신이 필요하다. 이를 위해 모든 Control Node에서 라우팅 설정을 해야 합니다.
 
    **# 가능하면 lb-mgmt-net 네트워크를 위한 전용 라우터를 생성합니다.**
-   **# openstack network에 생성한 router IP는 10.104.41.211 이다.**
+   **# openstack network에 생성한 router IP는 10.104.41.211 입니다.**
 ```
 ~# route add -net 20.0.0.0/24 gw 10.104.41.211
 ```
    
 
-### 로드밸런서 생성
-- Octavia 로드밸런서는 가용성존(AvailabilityZone)을 설정할 수 없다.  따라서 생성해야 하는 하이퍼바이저를 제외한 다른 하이퍼바이저는 비활성화한 후 진행합니다
+## 로드밸런서 생성
+- Octavia 로드밸런서는 가용성존(AvailabilityZone)을 설정할 수 없습니다.  따라서 생성해야 하는 하이퍼바이저를 제외한 다른 하이퍼바이저는 비활성화한 후 진행합니다
 - 접속하는 사용자의 실제 IP를 전달하기 위해서는 PROXY-PROTOCOL을 사용해야 하며 PROXY 헤더를 추가하기 위해서는 리스너를 CLI 로 생성해야 합니다. 따라서 먼저 로드밸런서만 생성합니다.
 ![](media/image13.png)
 
 
-### 리스너 생성
+## 리스너 생성
 ```
 openstack loadbalancer listener create --name tcp-80 --protocol TCP
 --protocol-port 80 svdi-broker-lb
@@ -593,28 +592,28 @@ openstack loadbalancer pool create --name https-proxy-pool
 ```
 
 
-### 멤버 추가
+## 멤버 추가
+{ }
+## 상태모니터 생성
+{ }
 
-### 상태모니터 생성
+# TroubleShooting
 
+## Openstack AP
+`/var/log/kollla` 하위의 Openstack AP에서 발생하는 에러 조치
 
-## TroubleShooting
+**증상:** 
 
-### Openstack AP
--  `/var/log/kollla` 하위의 Openstack AP에서 발생하는 에러 조치
-
-**증상**
 \# VM 비정상 종료
 ```
 /var/log/kolla/nova-compute/novacomute.log
 
 During _sync_instance_power_state the DB power_state (1) does not match the vm_power_state from the hypervisor (4). Updating power_state in the DB to match the hypervisor.
 ```
+**원인:** 
 
-**원인**
-- 
 
-**조치**
+**조치:**
 ```
 /etc/kolla/config/nova/{HOSTNAME}/nova.conf 
 

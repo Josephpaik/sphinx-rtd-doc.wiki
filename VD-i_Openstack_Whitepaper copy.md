@@ -204,7 +204,7 @@ enabled = True
 memcache_servers = 10.10.20.11:11211,101020.11:11211
 ```
 
->다중화된 컨트롤러에서 캐시를 공유하여 인증정보를 공유한다. 이렇게하면 401에러를 대부분 없앨 수 있다.
+>다중화된 컨트롤러에서 캐시를 공유하여 인증정보를 공유한다. 이렇게하면 401에러를 대부분 없앨 수 있습니다.
 ---
 
 **Service**
@@ -398,7 +398,7 @@ innodb_buffer_pool_instances=4
 ```
 
 ##### Galera Cluster 상태 점검
--  아래의 명령으로 Galera Cluster에 노드가 묶인 것을 확인할 수 있다.
+-  아래의 명령으로 Galera Cluster에 노드가 묶인 것을 확인할 수 있습니다.
 ```
 [root@svdi-controller1 my.cnf.d]# mysql -uroot -e "show status like  'wsrep_cluster_size';"
 ```
@@ -422,7 +422,7 @@ Variable_name | Value
 ~# yum install -y keepalived haproxy
 ```
 
--  컨트롤러 HA 구성하고 Openstack API에 대해서 HAPROXY 처리를 하지 않는 경우 VIP를 핸들링하는 컨트롤러에서 특정 서비스가 멈추는 경우 해당 서비스를 사용할 수 없다
+-  컨트롤러 HA 구성하고 Openstack API에 대해서 HAPROXY 처리를 하지 않는 경우 VIP를 핸들링하는 컨트롤러에서 특정 서비스가 멈추는 경우 해당 서비스를 사용할 수 없습니다
 -  VD-i 운영과 무관한 서비스를 제외한 아래의 서비스만 haproxy에 등록하여 운영한다
 
 Service | Port
@@ -435,7 +435,7 @@ Rabbitmq | 5672
 MariaDB | 3306
 
 - MariaDB가 설치되지 않은 Network 노드 2대에 keepalived, haproxy 를 설치하여 운영한다.
-  (MariaDB가 3306을 사용하고 있을 때는 haproxy에서 3306을 열수 없다.  둘 중에 하나의 포트를 바꿀 수 있지만 관련 후속조치가 필요해진다
+  (MariaDB가 3306을 사용하고 있을 때는 haproxy에서 3306을 열수 없습니다.  둘 중에 하나의 포트를 바꿀 수 있지만 관련 후속조치가 필요해진다
 
 ##### Keepalived Configuration
 ```
@@ -458,7 +458,7 @@ smtp_server 127.0.0.1     # You can specifiy your own smtp server here
 # Define the script used to check if haproxy is still working
 
 # 3306 포트에 대한 헬스체크를 수행하는 스크립트인데 뭔가 부실하다..개선하자
-# haproxy 프로세스를 다 중단되면 LBaasV2 가 같이 중단 될수도 있다
+# haproxy 프로세스를 다 중단되면 LBaasV2 가 같이 중단 될수도 있습니다
 
 vrrp_script chk_haproxy {
     #script "killall -0 haproxy"
@@ -738,7 +738,7 @@ allow_automatic_lbaas_agent_failover=True
 ## Openstack(Stein) Tuning for VD-i
 
 ### 성능 최적화 참고자료
--  아래의 표는 인텔에서 작성한 “Performance Optimization Study: China Railway’s Ultra-large Scale OpenStack\* Industry Cloud Based on Intel® Architecture” 의 파라메터 조정 수치이며 VD-i에서 실제 적용된 항목은 마스킹(노란색) 되어있다.
+-  아래의 표는 인텔에서 작성한 “Performance Optimization Study: China Railway’s Ultra-large Scale OpenStack\* Industry Cloud Based on Intel® Architecture” 의 파라메터 조정 수치이며 VD-i에서 실제 적용된 항목은 마스킹(노란색) 되어있습니다.
 ![](media/image_2022-08-24_135531.png)
 ![](media/image_2022-08-24_135620.png)
 
@@ -851,9 +851,9 @@ Remote error: DBError (pymysql.err.InternalError) (1129, u"Host '10.104.71.14' i
 ### Network Fail
 
 #### Neutron LBaaSV2
--  LBaasSV2 서비스는 리눅스 네임스페이스에서 생성한 인터페이스를 사용하며 삼중화 구성되어있다. 그리고 삼중화 네트워크 노드중 1대에서만 구동해야하며 만약 중복실행되는 경우 같은 네트워크내에 동일 IP가 중복되어 라우팅 오류가 발생한다
+-  LBaasSV2 서비스는 리눅스 네임스페이스에서 생성한 인터페이스를 사용하며 삼중화 구성되어있습니다. 그리고 삼중화 네트워크 노드중 1대에서만 구동해야하며 만약 중복실행되는 경우 같은 네트워크내에 동일 IP가 중복되어 라우팅 오류가 발생한다
 
--  Openstack Dashboard > 프로젝트 > 네트워크 > Neutron LoadBalancer 에서 로드밸런서의 UUID 를 확인한 다음 네트워크 서버에서 `ip netns` 명령어로 아래와 같이 세개의 노드 중에 하나만 있는지 확인한다. UUID가 다르면 문제없다.
+-  Openstack Dashboard > 프로젝트 > 네트워크 > Neutron LoadBalancer 에서 로드밸런서의 UUID 를 확인한 다음 네트워크 서버에서 `ip netns` 명령어로 아래와 같이 세개의 노드 중에 하나만 있는지 확인한다. UUID가 다르면 문제없습니다.
 
 >[root@svdi-network1 ~]# ip netns
 >qdhcp-41b925ea-260c-4244-b160-576246f13c7a (id: 2)
@@ -882,7 +882,7 @@ Network #1, #2, #3
 
 ### VD Instance Fail
 - Nova 인스턴스 장애 상황에 대한 조치
-- Openstack 대시보드에서 `Status` 가 Error 로 표시된 인스턴스의 이름을 클릭하면, 해당 인스턴스 상태변경에 대한 에러내용을 확인할 수 있다.
+- Openstack 대시보드에서 `Status` 가 Error 로 표시된 인스턴스의 이름을 클릭하면, 해당 인스턴스 상태변경에 대한 에러내용을 확인할 수 있습니다.
 
 #### Instance Status - Error
 1) Openstack Project에 할당된 Quata(인스턴스/볼륨/네트워크포트)가 초과되었는지 확인한다.
@@ -895,7 +895,7 @@ Network #1, #2, #3
 >1. 인스턴스를 제거할 경우 볼륨이 같이 사라질 수 있으므로 해당 볼륨의 스냅샷을 생성한다
 >2. 사용자 VD를 새로 생성하거나 재생성한다
 >3. 스냅샷에서 볼륨을 생성한 다음 볼륨>연결관리 기능으로 볼륨을 새로 생성한 VD에 연결한다
->4. 재생성한 VD에서 추가드라이브로 복구한 볼륨을 확인할 수 있다.
+>4. 재생성한 VD에서 추가드라이브로 복구한 볼륨을 확인할 수 있습니다.
 
 
 #### VirtualInterfaceCreateException
@@ -1443,7 +1443,7 @@ kolla-ansible post-deploy
 
 source /etc/kolla/admin-openrc.sh
 ```
--  설치 후 `/path/to/venv/bin/activate` 와  `/etc/kolla/admin-openrc.sh` 파일을 source 명령으로 import 하면 openstack 명령어를 사용할 수 있다.
+-  설치 후 `/path/to/venv/bin/activate` 와  `/etc/kolla/admin-openrc.sh` 파일을 source 명령으로 import 하면 openstack 명령어를 사용할 수 있습니다.
 
 
 
@@ -1483,7 +1483,7 @@ source /etc/kolla/admin-openrc.sh
    
 
 ### 로드밸런서 생성
-- Octavia 로드밸런서는 가용성존(AvailabilityZone)을 설정할 수 없다.  따라서 생성해야 하는 하이퍼바이저를 제외한 다른 하이퍼바이저는 비활성화한 후 진행한다
+- Octavia 로드밸런서는 가용성존(AvailabilityZone)을 설정할 수 없습니다.  따라서 생성해야 하는 하이퍼바이저를 제외한 다른 하이퍼바이저는 비활성화한 후 진행한다
 - 접속하는 사용자의 실제 IP를 전달하기 위해서는 PROXY-PROTOCOL을 사용해야 하며 PROXY 헤더를 추가하기 위해서는 리스너를 CLI 로 생성해야 한다. 따라서 먼저 로드밸런서만 생성한다.
 ![](media/image13.png)
 
@@ -1566,9 +1566,9 @@ admin의 경우 관리자 항목도 같이 볼 수 있도록 admin 권한을 추
 
 ![](media/image20.png)
 
-- 프로젝트는 admin이든 service든 “공유” 옵션을 켜기 때문에 상관없다.
+- 프로젝트는 admin이든 service든 “공유” 옵션을 켜기 때문에 상관없습니다.
 - Provider Network 는 설치할 때 지정한 Flat 을 선택해야한다.
-- 물리적인 네트워크는 extnet이며 이 값은 아래 파일에서 확인할 수 있다.
+- 물리적인 네트워크는 extnet이며 이 값은 아래 파일에서 확인할 수 있습니다.
 ```
 # answer.txt
 CONFIG_NEUTRON_OVS_EXTERNAL_PHYSNET=extnet
@@ -1588,7 +1588,7 @@ bridge_mappings=extnet:br-ex,physnet10:br-port,physnet1:br-pv
 -  Public Network 가 사용할 서브넷을 지정해준다.
 ![](media/image22.png)
 
--  Public Network에 사용할 Pool과 DNS를 지정할 수 있다
+-  Public Network에 사용할 Pool과 DNS를 지정할 수 있습니다
 
 ![](media/image23.png)
 
@@ -1694,7 +1694,7 @@ done
 
 ## (Multi-Node) 호스트집합
 
-- 관리 > Compute > 호스트집합 메뉴에서 Compute 노드들을 그룹핑하여 가용성 존을 나눌 수 있다. 
+- 관리 > Compute > 호스트집합 메뉴에서 Compute 노드들을 그룹핑하여 가용성 존을 나눌 수 있습니다. 
 ![](media/image35.png)
 
 ## 인스턴스 생성

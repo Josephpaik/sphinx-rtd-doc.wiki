@@ -1,6 +1,7 @@
-# Openstack - Stein(Packstack)
+# Openstack - Stein(Packstack)                
+[홈으로](Home.md)
 
-## 사내 공용 네트워크 구축(기본 요구사항)
+# 사내 공용 네트워크 구축(기본 요구사항)
 ## 운영체계
 - Version : CentOS 7.9.2009
 - Kernel : 3.10.0-1160.25.1.el7.x86_64
@@ -23,7 +24,7 @@ sftp로 접속하여 아래의 파일을 /root/ 로 가져옵니다
    ```
 wget 설치 이후 `set_vdi_repo.sh` 를 실행하면 리포지토리가 10.104.61.5로 설정합니다
 
-## OS 환경 요구사항
+## OS환경 요구사항
 Packstack 설치 배포를 위해서 방화벽 설정 및 파일 오픈 개수 등의 설정을 진행합니다.
 
 ---
@@ -146,14 +147,14 @@ CONFIG_NEUTRON_OVN_BRIDGE_MAPPINGS=extnet:br-ex
 ![](media/image5.png)
 
 
-### HA - Controller 구성
+## HA - Controller 구성
 - 컨트롤러 HA는 두대의 컨트롤러 노드가 동일한 Conf 파일을 가지고 동일한 MariaDB 를 바라보며 오픈스택 서비스를 구동하고 pcsd 로 클러스터링하여 생성한 VIP를 가지고 Active-Stanby 형식으로 동작합니다.
 
 - 성능과 안정성에 주의를 요하는 MariaDB, Rabbitmq, Keystone, Nova, Cinder, Neutron 의 주요서비스의 Endpoint 및 API 는 네트워크 노드에 별도 구성한 VIP와 HAPROXY 를 통하여 HA 환경을 구성합니다.
 
 - (검토) pcs/corosync/pacemaker 는 서비스 데몬 상태를 모니터링하고 제어할 수 있는데 현재 VIP 생성용도로만 쓰고 있으므로 keepalived만 적용하는 것이 더 가벼울 것으로 보인다.
 
-#### Packstack
+## Packstack
 -  설치한 Controller 노드(이하 Control1)에서 `answer.txt` 파일을 복사한 후 기존 설치된 호스트 들을 `EXCLUDE_SERVERS`에 등록하고 Control1의 IP를 Control2 IP로 수정합니다
 
 >EXCLUDE_SERVERS={먼저 설치한 모든 HOST_IP}
@@ -164,7 +165,7 @@ CONFIG_NEUTRON_OVN_BRIDGE_MAPPINGS=extnet:br-ex
 ~# packstack -answer-file=./answer.txt
 ```
 
-#### Memcached
+## Memcached
 ---
 **Service**
 	Keystone
@@ -178,7 +179,7 @@ enabled = True
 memcache_servers = 10.10.20.11:11211,101020.11:11211
 ```
 
->다중화된 컨트롤러에서 캐시를 공유하여 인증정보를 공유합니다. 이렇게하면 401에러를 대부분 없앨 수 있다.
+>다중화된 컨트롤러에서 캐시를 공유하여 인증정보를 공유합니다. 이렇게하면 401에러를 대부분 없앨 수 있습니다.
 ---
 
 **Service**
@@ -208,14 +209,14 @@ memcached_servers=10.104.71.11:11211,10.104.71.12:11211
 ```
 ---
 
-#### Rabbitmq
-##### Rabbitmq-server HA 구성
+## Rabbitmq
+## Rabbitmq-server HA 구성
 -  Rabbitmq 서비스를 중지하고 첫번째 노드에서 쿠키를 다른 노드에 복사합니다.
 ```
 ~# scp /var/lib/rabbitmq/.erlang.cookie root@control2:/var/lib/rabbitmq/.erlang.cookie
 ```
 
-- 복사한 각각의 노드에서 erlang.cookie 파일의 권한을 맞춰준다.
+- 복사한 각각의 노드에서 erlang.cookie 파일의 권한을 맞춰줍니다.
 ```
  ~# chown rabbitmq:rabbitmq /var/lib/rabbitmq/.erlang.cookie 
  ~# chmod 400 /var/lib/rabbitmq/.erlang.cookie
@@ -248,12 +249,12 @@ Cluster status of node rabbit@control1
 {alarms,[{rabbit@control2,[]},{rabbit@control1,[]}]}]
 ```
 
--  큐 대기열을 미러링 시켜서 ha 구성을 하기 위해서 정책을 만들어준다.
+-  큐 대기열을 미러링 시켜서 ha 구성을 하기 위해서 정책을 만들어줍니다.
 ```
 ~# rabbitmqctl set_policy ha-all '^(?!amq\\.).*' '{"ha-mode": "all"}' 
 ```
 
-##### Openstack Rabbitmq Durable Queue
+## Openstack Rabbitmq Durable Queue
 -  세션이 연결된 기존 rabbitmq가 끝나는 경우 미러된 큐로 Failover 하기 위해서는
    아래 옵션을 적용합니다.
 -  **(주의) 이걸 쓰려면 모든 서비스에 이 옵션이 켜져야합니다**
@@ -267,10 +268,10 @@ amqp_durable_queues = true
 -  단, 해당 옵션 적용 뒤에는 적용 전에 생성된 큐가 하나라도 있을 경우 에러가 발생하므로 모든 큐를 제거해주어야 합니다.
 ```
  ~# rabbitmqctl stop_app  
- ~# rabbitmqctl reset     `기존 생성한 클러스터링 설정도 없어진다`
+ ~# rabbitmqctl reset     `기존 생성한 클러스터링 설정도 없어집니다`
 ```
 
-#### pcs/corosync/pacemaker 설치 구성
+## pcs/corosync/pacemaker 설치 구성
 ```
 # (공통) Control1, Control2
 
@@ -305,23 +306,20 @@ pcs property set stonith-enabled=false; crm_verify -L -V
 pcs property set stonith-enabled=false; crm_verify -L -V
 ```
 
-
--  `오류! 하이퍼링크 참조가 잘못되었습니다
-
-Username : hacluster
+**Username : hacluster**
 ![](media/image6.png)
 
 ![](media/image7.png)
 
 ![](media/image8.png)
 
-#### Mariadb Galera Cluster
+## Mariadb Galera Cluster
 -  Mariadb 를 클러스터링하여 다중화 구성하기 위해 `galera cluster`를 사용합니다.
 -  Qurum 방식으로 노드를 늘려나가기 때문에 홀수로 구성합니다
 -  **!!! 주의 : 클러스터링된 노드들 중에서 하나의 노드로만 IO를 수행해야합니다
    따라서, haproxy 로 active-backup-backup 구성이 반강제 된다.**
 
-##### Configuration
+## Configuration
 - Packstack 으로 설치할 경우 `/etc/my.cnf.d/server.cnf` 에 `wsrep` 옵션이 활성화 되어있으므로 이 부분을 주석 처리하고 `galera.cnf` 를 수정합니다.
 ```
 # /etc/my.cnf.d/server.cn
@@ -371,8 +369,8 @@ innodb_buffer_pool_instances=4
   ~# systemctl start mariadb
 ```
 
-##### Galera Cluster 상태 점검
--  아래의 명령으로 Galera Cluster에 노드가 묶인 것을 확인할 수 있다.
+## Galera Cluster 상태 점검
+-  아래의 명령으로 Galera Cluster에 노드가 묶인 것을 확인할 수 있습니다.
 ```
 [root@svdi-controller1 my.cnf.d]# mysql -uroot -e "show status like  'wsrep_cluster_size';"
 ```
@@ -381,9 +379,9 @@ Variable_name | Value
 ----|----
 `wsrep_cluster_size` |`3`
 
-##### MariaDB Galera Cluster Recovery
+## MariaDB Galera Cluster Recovery
 -  클러스터링된 장비 3대가 한번에 재부팅 될 경우 자동으로 복구 되지 않는다.
--  `/var/lib/mysql/grastate.dat` 에서 `seqno` 로 마지막에 살아있는 노드를 순차적으로 서비스를 기동할수도 있지만 간편한 방법은 클러스터링을 다시 맺어주는 것이다.
+-  `/var/lib/mysql/grastate.dat` 에서 `seqno` 로 마지막에 살아있는 노드를 순차적으로 서비스를 기동할수도 있지만 간편한 방법은 클러스터링을 다시 맺어주는 것입니다.
 ```
  ~# systemctl stop mariadb  -> 오래 걸리는 경우 mysql 프로세스를 찾아서 kill
  ~# rm -f /var/lib/mysql/grastate.dat 
@@ -391,12 +389,12 @@ Variable_name | Value
  ~# galera_new_cluster  
 ```
 
-#### Openstack API HAProxy
+## Openstack API HAProxy
 ```
 ~# yum install -y keepalived haproxy
 ```
 
--  컨트롤러 HA 구성하고 Openstack API에 대해서 HAPROXY 처리를 하지 않는 경우 VIP를 핸들링하는 컨트롤러에서 특정 서비스가 멈추는 경우 해당 서비스를 사용할 수 없다
+-  컨트롤러 HA 구성하고 Openstack API에 대해서 HAPROXY 처리를 하지 않는 경우 VIP를 핸들링하는 컨트롤러에서 특정 서비스가 멈추는 경우 해당 서비스를 사용할 수 없습니다
 -  VD-i 운영과 무관한 서비스를 제외한 아래의 서비스만 haproxy에 등록하여 운영합니다
 
 Service | Port
@@ -409,9 +407,9 @@ Rabbitmq | 5672
 MariaDB | 3306
 
 - MariaDB가 설치되지 않은 Network 노드 2대에 keepalived, haproxy 를 설치하여 운영합니다.
-  (MariaDB가 3306을 사용하고 있을 때는 haproxy에서 3306을 열수 없다.  둘 중에 하나의 포트를 바꿀 수 있지만 관련 후속조치가 필요해진다
+  (MariaDB가 3306을 사용하고 있을 때는 haproxy에서 3306을 열수 없습니다.  둘 중에 하나의 포트를 바꿀 수 있지만 관련 후속조치가 필요해집니다
 
-##### Keepalived Configuration
+## Keepalived Configuration
 ```
 # MASTER
 
@@ -432,7 +430,7 @@ smtp_server 127.0.0.1     # You can specifiy your own smtp server here
 # Define the script used to check if haproxy is still working
 
 # 3306 포트에 대한 헬스체크를 수행하는 스크립트인데 뭔가 부실하다..개선하자
-# haproxy 프로세스를 다 중단되면 LBaasV2 가 같이 중단 될수도 있다
+# haproxy 프로세스를 다 중단되면 LBaasV2 가 같이 중단 될수도 있습니다
 
 vrrp_script chk_haproxy {
     #script "killall -0 haproxy"
@@ -516,7 +514,7 @@ vrrp_instance VI_1 {
 }
 ```
 
-##### Haproxy Configuration
+## Haproxy Configuration
 ```
 global
         log 127.0.0.1   local2
@@ -643,10 +641,10 @@ backend nova_placement_back
     server control2 10.104.102.15:8778 check inter 2000 rise 2 fall 5
 ```
 
-### HA - Network 구성
+## HA - Network 구성
 -  네트워크 노드의 HA 는 Openstack Neutron의 Failover 기능을 사용합니다.
 
-#### Configuring Layer 3 high availability (HA)
+## Configuring Layer 3 high availability (HA)
 -  Controller
 ---
 **# /etc/neutron/neutron.conf**
@@ -674,7 +672,7 @@ OPENSTACK_NEUTRON_NETWORK = {
 
 
 
-#### L3 HA 구성 검증
+## L3 HA 구성 검증
 
 -  네트워크 노드에서 아래의 명령어로 활성화되어서 IP를 들고있는 물리적
    노드를 찾는다.
@@ -688,7 +686,7 @@ OPENSTACK_NEUTRON_NETWORK = {
 ~# ip netns exec qrouter-dbecd93b-45c1-4445-a19f-86fd7bafe0b8 ip link set ha-b32b8df3-9b down
 ```
 
-#### High-availability for DHCP
+## High-availability for DHCP
 -  Controller
 ```
 #/etc/neutron/neutron.conf
@@ -697,7 +695,7 @@ OPENSTACK_NEUTRON_NETWORK = {
 dhcp_agents_per_network = 3
 ```
 
-#### High-availability for LBaasV2
+## High-availability for LBaasV2
 -  Controller / Network
 ```
 # /etc/neutron/neutron_lbaas.conf
@@ -706,13 +704,13 @@ dhcp_agents_per_network = 3
 allow_automatic_lbaas_agent_failover=True
 ```
 
-#### Nova-Compute Evacute
+## Nova-Compute Evacute
+{   }
 
+# Openstack(Stein) Tuning for VD-i
 
-## Openstack(Stein) Tuning for VD-i
-
-### 성능 최적화 참고자료
--  아래의 표는 인텔에서 작성한 “Performance Optimization Study: China Railway’s Ultra-large Scale OpenStack\* Industry Cloud Based on Intel® Architecture” 의 파라메터 조정 수치이며 VD-i에서 실제 적용된 항목은 마스킹(노란색) 되어있다.
+## 성능 최적화 참고자료
+-  아래의 표는 인텔에서 작성한 “Performance Optimization Study: China Railway’s Ultra-large Scale OpenStack\* Industry Cloud Based on Intel® Architecture” 의 파라메터 조정 수치이며 VD-i에서 실제 적용된 항목은 마스킹(노란색) 되어있습니다.
 ![](media/image_2022-08-24_135531.png)
 ![](media/image_2022-08-24_135620.png)
 
@@ -721,13 +719,13 @@ allow_automatic_lbaas_agent_failover=True
 ![](media/image_2022-08-24_140325.png)
 
 
-### 기타 튜닝 - BIOS, OS, RAID 등
+## 기타 튜닝 - BIOS, OS, RAID 등
 ![](media/image_2022-08-24_141410.png)
 
 
 ## Troubole Shooting(Stein)
 
-### 호스트 서버가 모두 종료될 경우
+## 호스트 서버가 모두 종료될 경우
 1) 모든 서버 재기동
 
 2) MariaDB를 갖고 있는 서버에서 아래의 절차를 진행합니다.
@@ -825,9 +823,9 @@ Remote error: DBError (pymysql.err.InternalError) (1129, u"Host '10.104.71.14' i
 ### Network Fail
 
 #### Neutron LBaaSV2
--  LBaasSV2 서비스는 리눅스 네임스페이스에서 생성한 인터페이스를 사용하며 삼중화 구성되어있다. 그리고 삼중화 네트워크 노드중 1대에서만 구동해야하며 만약 중복실행되는 경우 같은 네트워크내에 동일 IP가 중복되어 라우팅 오류가 발생합니다
+-  LBaasSV2 서비스는 리눅스 네임스페이스에서 생성한 인터페이스를 사용하며 삼중화 구성되어있습니다. 그리고 삼중화 네트워크 노드중 1대에서만 구동해야하며 만약 중복실행되는 경우 같은 네트워크내에 동일 IP가 중복되어 라우팅 오류가 발생합니다
 
--  Openstack Dashboard > 프로젝트 > 네트워크 > Neutron LoadBalancer 에서 로드밸런서의 UUID 를 확인한 다음 네트워크 서버에서 `ip netns` 명령어로 아래와 같이 세개의 노드 중에 하나만 있는지 확인합니다. UUID가 다르면 문제없다.
+-  Openstack Dashboard > 프로젝트 > 네트워크 > Neutron LoadBalancer 에서 로드밸런서의 UUID 를 확인한 다음 네트워크 서버에서 `ip netns` 명령어로 아래와 같이 세개의 노드 중에 하나만 있는지 확인합니다. UUID가 다르면 문제없습니다.
 
 >[root@svdi-network1 ~]# ip netns
 >qdhcp-41b925ea-260c-4244-b160-576246f13c7a (id: 2)
@@ -845,7 +843,7 @@ Remote error: DBError (pymysql.err.InternalError) (1129, u"Host '10.104.71.14' i
 
 #### Proxy-ARP
 - Openstack 환경에 NAT를 사용하지 않고 VD에 실제 IP를 할당하기 위해서는 Proxy-arp 를 qrouter에 적용해야 합니다.
-- 문제발생시 Openstack 내부와 외부망이 통신이 불가능해진다.
+- 문제발생시 Openstack 내부와 외부망이 통신이 불가능해집니다.
 - 호스트서버에서 아래의 스크립트를 실행하면 서버 내 모든 qrouter에 proxy-arp 를 활성화 합니다
 
 Network #1, #2, #3
@@ -856,7 +854,7 @@ Network #1, #2, #3
 
 ### VD Instance Fail
 - Nova 인스턴스 장애 상황에 대한 조치
-- Openstack 대시보드에서 `Status` 가 Error 로 표시된 인스턴스의 이름을 클릭하면, 해당 인스턴스 상태변경에 대한 에러내용을 확인할 수 있다.
+- Openstack 대시보드에서 `Status` 가 Error 로 표시된 인스턴스의 이름을 클릭하면, 해당 인스턴스 상태변경에 대한 에러내용을 확인할 수 있습니다.
 
 #### Instance Status - Error
 1) Openstack Project에 할당된 Quata(인스턴스/볼륨/네트워크포트)가 초과되었는지 확인합니다.
@@ -869,7 +867,7 @@ Network #1, #2, #3
 >1. 인스턴스를 제거할 경우 볼륨이 같이 사라질 수 있으므로 해당 볼륨의 스냅샷을 생성합니다
 >2. 사용자 VD를 새로 생성하거나 재생성합니다
 >3. 스냅샷에서 볼륨을 생성한 다음 볼륨>연결관리 기능으로 볼륨을 새로 생성한 VD에 연결합니다
->4. 재생성한 VD에서 추가드라이브로 복구한 볼륨을 확인할 수 있다.
+>4. 재생성한 VD에서 추가드라이브로 복구한 볼륨을 확인할 수 있습니다.
 
 
 #### VirtualInterfaceCreateException

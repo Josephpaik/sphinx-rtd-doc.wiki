@@ -23,13 +23,13 @@ Date | Revision | Description | Author
  2022-05-23  | 0.1  | 초안 작성 시작| 김성진 선임연구원
  2022-08-26| 0.11 | 마크다운형식으로 변경 | -
  
+---
+### 문서 목차 
 
-## [목 차 ]
+### [오픈스택 – STEIN(PACKSTACK)](VD-i_Openstack_11.md)
 
-[[OPENSTACK – STEIN(PACKSTACK)](VD-i_Openstack_11.md)]
+### [오픈스택 – WALLABY(KOLLA-ANSIBLE)](VD-i_Openstack_12.md)
 
-[[OPENSTACK – WALLABY(KOLLA-ANSIBLE)](VD-i_Openstack_12.md)]
+### [오픈스택 설정하기](VD-i_Openstack_13.md)
 
-[[OPENSTACK CONFIGURATION](VD-i_Openstack_13.md)]
-
-[[VD-I](VD-i_Openstack_14.md)]
+### [VD-I 인프라 구축](VD-i_Openstack_14.md)
