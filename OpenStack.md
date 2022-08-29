@@ -1,8 +1,8 @@
 # VD-i 오픈스택
 
-![소만사로고](media/image1.png)
+[소만사로고](media/image1.png)
 
-![백서](media/image2a.png)
+[백서](media/image2a.png)
 
 ```markdown
 **Version : 0.11**
@@ -27,10 +27,10 @@
 
 문서 목차
 
-![오픈스택 – STEIN(PACKSTACK)](openstack/1-OpenStack-STEIN(PACKSTACK))
+[오픈스택 – STEIN(PACKSTACK)](openstack/1-OpenStack-STEIN(PACKSTACK))
 
-![오픈스택 – WALLABY(KOLLA-ANSIBLE)](openstack/2-OpenStack-WALLAMY(KOLLA-ANSIBLE))
+[오픈스택 – WALLABY(KOLLA-ANSIBLE)](openstack/2-OpenStack-WALLAMY(KOLLA-ANSIBLE))
 
-![오픈스택 설정하기](openstack/3-OpenStack_Configuration)
+[오픈스택 설정하기](openstack/3-OpenStack_Configuration)
 
-![VD-I 인프라 구축](openstack/4-VD-i_Openstack)
+[VD-I 인프라 구축](openstack/4-VD-i_Openstack)
