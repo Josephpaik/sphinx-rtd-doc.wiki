@@ -1,53 +1,66 @@
-# Openstack - Stein(Packstack)                
+# Openstack - Stein(Packstack)
+
 [홈으로](Home.md)
 
-# 사내 공용 네트워크 구축(기본 요구사항)
-## 운영체계
+## 사내 공용 네트워크 구축
+
+### 기본 요구사항
+
+### 기본 요구사항 | 운영체계
+
 - Version : CentOS 7.9.2009
 - Kernel : 3.10.0-1160.25.1.el7.x86_64
 
-## 물리 서버 기본 구성
-## all-in-one
-![](media/image3.png)
+### 물리 서버 기본 구성
 
+### 물리 서버 기본 구성 | All-in-one
 
-## Multi-Node
-![](media/image4.png)
+![image3](media/image3.png)
 
+### 물리 서버 기본 구성 | Multi-Node
 
-## 가용-repository-설정
+![image4](media/image4.png)
+
+### 가용-repository-설정 | Infra openstack
+
 **Infra openstack : 10.104.61.5 (Centos7 VM)**
 sftp로 접속하여 아래의 파일을 /root/ 로 가져옵니다
-   ```
-   set_vdi_repo.sh
-   wget-1.14-18.el7_6.1.x86_64.rpm
-   ```
-wget 설치 이후 `set_vdi_repo.sh` 를 실행하면 리포지토리가 10.104.61.5로 설정합니다
+
+```bash
+  set_vdi_repo.sh
+  wget-1.14-18.el7_6.1.x86_64.rpm
+```
+
+wget 설치 이후 `set_vdi_repo.sh` 를 실행하면 리포지토리가 10.104.61.5로 설정됩니다
 
 ## OS환경 요구사항
+
 Packstack 설치 배포를 위해서 방화벽 설정 및 파일 오픈 개수 등의 설정을 진행합니다.
 
----
-1. `Packstack`은 최신 `leatherman` 패키지로 동작하지 않기 때문에 다운그레이드 합니다                                               
-목표 패키지 버전 : `leatherman-1.3.0-9.el7.x86_64`
-```
+\# `Packstack`은 최신 `leatherman` 패키지로 동작하지 않기 때문에 다운그레이드 합니다.
+\# 목표 패키지 버전 : `leatherman-1.3.0-9.el7.x86_64`
+
+```bash
 ~# yum downgrade -y leatherman
 ```
 
-2. 설치작업에 방해되므로 `firewalld` 와 `selinux`를 비활성화하고 Openstack 환경은 NetworkManager를 사용하지 않으므로 비활성화 합니다
-```
+\# 설치작업에 방해되므로 `firewalld` 와 `selinux`를 비활성화하고 Openstack 환경은 NetworkManager를 사용하지 않으므로 비활성화 합니다
+
+```bash
 ~# systemctl disable firewalld NetworkManager
 ~# systemctl stop firewalld NetworkManager
 ```
 
-3. '임시적용'하는 경우는 `setenforce`, '영구적용'의 경우 `/etc/selinux/config` 파일을 수정합니다            
-```
+\# '임시적용'하는 경우는 `setenforce`, '영구적용'의 경우 `/etc/selinux/config` 파일을 수정합니다
+
+```bash
 ~# setenforce 0
 ~# sed -i ‘s/ SELINUX=enforcing/SELINUX=disabled/’ /etc/selinux/config                                      
 ```
 
-4. OS의 파일 오픈 개수 조정
-```
+\# OS의 파일 오픈 개수 조정
+
+```bash
 ~# vim /etc/security/limits.conf
 
 root soft nofile 65535 
@@ -58,28 +71,30 @@ root hard nofile 65535
 *    hard nofile 500000
 ```
 
-5. 설정 적용을 위해 재부팅
-```
+\# 설정 적용을 위해 재부팅
+
+```bash
 ~# shutdown -r now
 ```
----
 
-## Packstack으로 Openstack 설치
-## 패키지 설치
-```
+### Packstack으로 Openstack 설치 | 패키지 설치
+
+```bash
 ~# yum install -y openstack-packstack
 ```
-   
-## answer.txt 파일 생성
-```
+
+### Packstack으로 Openstack 설치 | answer.txt 파일 생성
+
+```bash
 ~# packstack -gen-answer-file=./answer.txt
 ```
- 
-## answer.txt 파일 수정
-```
-\# 다음의 항목들을 수정합니다.
 
-\# (공통) All-in-One / Multi-node
+### Packstack으로 Openstack 설치 | answer.txt 파일 수정
+
+```bash
+# 다음의 항목들을 수정합니다.
+
+# (공통) All-in-One / Multi-node
 CONFIG_KEYSTONE_ADMIN_USERNAME=admin 
 CONFIG_KEYSTONE_ADMIN_PW=\ **오픈스택 대시보드 패스워드**
 CONFIG_DEFAULT_PASSWORD=sms980502!
@@ -97,7 +112,7 @@ CONFIG_NEUTRON_OVS_BRIDGE_MAPPINGS=extnet:br-ex
 CONFIG_NEUTRON_OVS_BRIDGE_IFACES=br-ex:em1 CONFIG_NEUTRON_OVS_EXTERNAL_PHYSNET=extnet  CONFIG_NEUTRON_OVN_BRIDGE_MAPPINGS=extnet:br-ex 
 CONFIG_PROVISION_DEMO=n                            
 
-\# Multinode                                                          
+# Multinode                                                          
 CONFIG_COMPUTE_HOSTS=10.104.102.16,10.104.102.17
 CONFIG_NETWORK_HOSTS=10.104.102.13,10.104.102.14,10.104.102.15
 CONFIG_NEUTRON_OVS_BRIDGE_MAPPINGS=extnet:br-ex,physnet10:br-port
@@ -110,13 +125,13 @@ CONFIG_NEUTRON_OVS_VXLAN_UDP_PORT=4789
 CONFIG_NEUTRON_OVN_BRIDGE_MAPPINGS=extnet:br-ex
 ```
 
+### Packstack으로 Openstack 설치 | packstack 실행
 
-## packstack 실행
-```
+```bash
 ~# packstack -answer-file=./answer.txt
 ```
 
-![](media/image5a.png))
+![image5a](media/image5a.png))
 
 ## 설치 후 옵션 수정
 설치 완료된 이후 서비스들의 기본값으로는 사용이 불가하므로 아래와 같이 조정합니다.
