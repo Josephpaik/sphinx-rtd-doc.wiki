@@ -5,17 +5,17 @@
 ![백서](/openstack/media/image2a.png)
 
 ```markdown
-**Version : 0.11**
+Version : 0.10
 
-**Release : 2022/06/01**
+Release : 2022/06/01
 
-**Writer : 김성진 선임연구원**
+Writer : 김성진 선임연구원
 
-**Confirm : 이상석 수석연구원**
+Confirm : 이상석 수석연구원
 ```
 
 ```markdown
-**History**
+History
 ```
 
 | Date       | Revision | Description         | Author            |
