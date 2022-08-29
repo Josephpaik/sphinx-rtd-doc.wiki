@@ -23,10 +23,10 @@ Welcome to the sphinx-rtd-doc wiki!
 
 ### 문서 목차
 
-### [오픈스택 – STEIN(PACKSTACK)](<openstack/1-OpenStack-STEIN(PACKSTACK).md>)
+### [오픈스택 – STEIN(PACKSTACK)](openstack/1-OpenStack-STEIN(PACKSTACK))
 
-### [오픈스택 – WALLABY(KOLLA-ANSIBLE)](<openstack/2-OpenStack-WALLAMY(KOLLA-ANSIBLE).md>)
+### [오픈스택 – WALLABY(KOLLA-ANSIBLE)](openstack/2-OpenStack-WALLAMY(KOLLA-ANSIBLE))
 
-### [오픈스택 설정하기](<openstack/3-OpenStack_Configuration.md>)
+### [오픈스택 설정하기](openstack/3-OpenStack_Configuration)
 
-### [VD-I 인프라 구축](<openstack/4-VD-i_Openstack.md>)
+### [VD-I 인프라 구축](openstack/4-VD-i_Openstack)
